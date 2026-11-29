@@ -147,6 +147,7 @@
   <data name="Copy selected bytes ({0:N0})" xml:space="preserve"><value>選択したバイトをコピー ({0:N0})</value></data>
   <data name="Copy value" xml:space="preserve"><value>値をコピー</value></data>
   <data name="Copy {0} (0x{1:X})" xml:space="preserve"><value>{0} をコピー (0x{1:X})</value></data>
+  <data name="Copy {0} in decimal ({1})" xml:space="preserve"><value>{0} を10進数でコピー ({1})</value></data>
   <data name="Copy {0} bytes ({1:N0} bytes)" xml:space="preserve"><value>{0} のバイトをコピー ({1:N0} バイト)</value></data>
   <data name="Could not attach $MFT. " xml:space="preserve"><value>$MFT を関連付けられませんでした。 </value></data>
   <data name="Could not complete the operation. " xml:space="preserve"><value>操作を完了できませんでした。 </value></data>

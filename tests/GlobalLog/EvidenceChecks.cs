@@ -317,6 +317,16 @@ static partial class Program
                     raw.SelectField(UsnHexFields.ReasonLabel);
                     Require(raw.SelectedField?.Label == UsnHexFields.ReasonLabel &&
                         raw.SelectedField.Value.Contains($"0x{target.Reason:X8}"), "reason field does not match raw view selection");
+                    var hexBody = (HexStrip)raw.FindName("Body");
+                    var opening = (ContextMenuEventArgs)Activator.CreateInstance(typeof(ContextMenuEventArgs),
+                        System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic,
+                        binder: null, args: [hexBody, true, -1d, -1d], culture: null)!;
+                    hexBody.RaiseEvent(opening);
+                    var addressItems = hexBody.ContextMenu.Items.OfType<MenuItem>().Skip(1).Take(2).ToArray();
+                    long offset = raw.BaseOffset + raw.SelectedOffset;
+                    Require(addressItems[0].Header.ToString()!.EndsWith($"(0x{offset:X})", StringComparison.Ordinal) &&
+                        addressItems[1].Header.ToString()!.EndsWith($"({offset.ToString(CultureInfo.InvariantCulture)})", StringComparison.Ordinal),
+                        "hexadecimal and decimal copy options refer to different offsets.");
                     Find<Button>("CloseInspector").RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
                     Require(view.SelectedPosition == target.Position && !Find<Border>("Inspector").IsVisible,
                         "closing the inspector lost the selected record");

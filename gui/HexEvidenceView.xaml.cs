@@ -356,6 +356,8 @@ public partial class HexEvidenceView : UserControl
         contextOffset = offset;
         contextField = fields.FirstOrDefault(f => offset >= f.Start && offset - f.Start < f.Length);
         CopyAddressItem.Header = L.T("{0} 복사 (0x{1:X})", "Copy {0} (0x{1:X})", AddressLabel, BaseOffset + offset);
+        CopyDecimalAddressItem.Header = L.T("{0} 10진수로 복사 ({1})", "Copy {0} in decimal ({1})",
+            AddressLabel, DecimalAddress(offset));
         FieldCopyDivider.Visibility = CopyValueItem.Visibility = CopyFieldItem.Visibility =
             contextField == null ? Visibility.Collapsed : Visibility.Visible;
         if (contextField is { } field)
@@ -449,6 +451,14 @@ public partial class HexEvidenceView : UserControl
         if (contextOffset >= 0)
             PutClipboard($"0x{BaseOffset + contextOffset:X}");
     }
+    private string DecimalAddress(int offset) => (BaseOffset + offset).ToString(CultureInfo.InvariantCulture);
+
+    private void CopyDecimalAddress(object sender, RoutedEventArgs e)
+    {
+        if (contextOffset >= 0)
+            PutClipboard(DecimalAddress(contextOffset));
+    }
+
     private void CopySelection(object sender, RoutedEventArgs e)
     {
         if (SelectedOffset >= 0 && (sender is not MenuItem || contextOffset >= 0))
