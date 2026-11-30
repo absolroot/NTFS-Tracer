@@ -327,6 +327,17 @@ static partial class Program
                     Require(addressItems[0].Header.ToString()!.EndsWith($"(0x{offset:X})", StringComparison.Ordinal) &&
                         addressItems[1].Header.ToString()!.EndsWith($"({offset.ToString(CultureInfo.InvariantCulture)})", StringComparison.Ordinal),
                         "hexadecimal and decimal copy options refer to different offsets.");
+                    raw.SelectRange(17, 2);
+                    Require(raw.SelectedRangeText == $"0x{target.Position + 2:X} + 16 B",
+                        "reversed selection crossing a row lost its start or length");
+                    Require(raw.TryGoToOffset($"0x{target.Position:X}") && raw.SelectedOffset == 0 &&
+                        raw.SelectedRangeText == $"0x{target.Position:X} + 1 B",
+                        "hexadecimal navigation did not select the first byte");
+                    long last = target.Position + raw.ByteCount - 1;
+                    Require(raw.TryGoToOffset(last.ToString(CultureInfo.InvariantCulture)) &&
+                        raw.SelectedOffset == raw.ByteCount - 1 &&
+                        !raw.TryGoToOffset($"0x{last + 1:X}") && raw.SelectedOffset == raw.ByteCount - 1,
+                        "decimal or out-of-range navigation changed the wrong byte");
                     Find<Button>("CloseInspector").RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
                     Require(view.SelectedPosition == target.Position && !Find<Border>("Inspector").IsVisible,
                         "closing the inspector lost the selected record");

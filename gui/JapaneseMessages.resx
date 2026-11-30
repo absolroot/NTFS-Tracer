@@ -753,4 +753,9 @@ SHA-256  {2}
   <data name="Target MFT entry" xml:space="preserve"><value>対象 MFT 番号</value></data>
   <data name="Disk clusters (LCN)" xml:space="preserve"><value>ディスククラスター (LCN)</value></data>
   <data name="100 ns units since 1970: {0}" xml:space="preserve"><value>1970年からの100ナノ秒単位の値 {0}</value></data>
+  <data name="Copy selection range (offset and length)" xml:space="preserve"><value>選択範囲をコピー (開始位置と長さ)</value></data>
+  <data name="Go to offset…" xml:space="preserve"><value>オフセットへ移動…</value></data>
+  <data name="Go to offset" xml:space="preserve"><value>オフセットへ移動</value></data>
+  <data name="Go" xml:space="preserve"><value>移動</value></data>
+  <data name="Enter an offset within range in decimal or hexadecimal with a 0x prefix." xml:space="preserve"><value>範囲内のオフセットを10進数または 0x で始まる16進数で入力してください。</value></data>
 </root>
