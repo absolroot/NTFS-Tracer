@@ -758,4 +758,5 @@ SHA-256  {2}
   <data name="Go to offset" xml:space="preserve"><value>オフセットへ移動</value></data>
   <data name="Go" xml:space="preserve"><value>移動</value></data>
   <data name="Enter an offset within range in decimal or hexadecimal with a 0x prefix." xml:space="preserve"><value>範囲内のオフセットを10進数または 0x で始まる16進数で入力してください。</value></data>
+  <data name="Available offsets 0x{0:X}–0x{1:X}" xml:space="preserve"><value>移動可能な範囲 0x{0:X}–0x{1:X}</value></data>
 </root>

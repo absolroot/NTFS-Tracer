@@ -334,6 +334,8 @@ static partial class Program
                         raw.SelectedRangeText == $"0x{target.Position:X} + 1 B",
                         "hexadecimal navigation did not select the first byte");
                     long last = target.Position + raw.ByteCount - 1;
+                    Require(raw.NavigationRangeText.Contains($"0x{target.Position:X}–0x{last:X}", StringComparison.Ordinal),
+                        "the offset dialog range differs from the readable record");
                     Require(raw.TryGoToOffset(last.ToString(CultureInfo.InvariantCulture)) &&
                         raw.SelectedOffset == raw.ByteCount - 1 &&
                         !raw.TryGoToOffset($"0x{last + 1:X}") && raw.SelectedOffset == raw.ByteCount - 1,
