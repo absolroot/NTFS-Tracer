@@ -328,6 +328,10 @@ static partial class Program
                         addressItems[1].Header.ToString()!.EndsWith($"({offset.ToString(CultureInfo.InvariantCulture)})", StringComparison.Ordinal),
                         "hexadecimal and decimal copy options refer to different offsets.");
                     raw.SelectRange(17, 2);
+                    string[] hexRows = raw.Text.Split('\n');
+                    string expectedAscii = hexRows[0].TrimEnd('\r')[^16..][2..] + hexRows[1].TrimEnd('\r')[^16..][..2];
+                    Require(raw.SelectedAscii == expectedAscii && expectedAscii.Contains('.'),
+                        "ASCII copy differs from the displayed characters across two rows");
                     Require(raw.SelectedRangeText == $"0x{target.Position + 2:X} + 16 B",
                         "reversed selection crossing a row lost its start or length");
                     Require(raw.TryGoToOffset($"0x{target.Position:X}") && raw.SelectedOffset == 0 &&
