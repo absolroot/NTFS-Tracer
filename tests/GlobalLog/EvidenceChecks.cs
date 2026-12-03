@@ -334,6 +334,10 @@ static partial class Program
                         "ASCII copy differs from the displayed characters across two rows");
                     Require(raw.SelectedRangeText == $"0x{target.Position + 2:X} + 16 B",
                         "reversed selection crossing a row lost its start or length");
+                    Require(raw.TryGoToOffset(raw.SelectedRangeText) && raw.SelectedOffset == 2 &&
+                        !raw.TryGoToOffset($"0x{target.Position:X} + 0 B") &&
+                        !raw.TryGoToOffset($"0x{target.Position:X} + 16 KB") && raw.SelectedOffset == 2,
+                        "copied ranges did not return to their start or malformed lengths changed the selection");
                     Require(raw.TryGoToOffset($"0x{target.Position:X}") && raw.SelectedOffset == 0 &&
                         raw.SelectedRangeText == $"0x{target.Position:X} + 1 B",
                         "hexadecimal navigation did not select the first byte");
