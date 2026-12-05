@@ -1152,6 +1152,15 @@ public partial class GlobalLogView : UserControl
             AddExtension = true,
             OverwritePrompt = false
         };
+        dialog.FileOk += (_, args) =>
+        {
+            if (!File.Exists(dialog.FileName))
+                return;
+            args.Cancel = true;
+            MessageBox.Show(L.T("같은 이름의 파일이 있습니다. 새로운 CSV 파일 이름을 지정해 주세요.",
+                "A file with this name already exists. Choose a new CSV file name."),
+                dialog.Title, MessageBoxButton.OK, MessageBoxImage.Information);
+        };
         var owner = Window.GetWindow(this);
         if (dialog.ShowDialog(owner) != true)
             return;
