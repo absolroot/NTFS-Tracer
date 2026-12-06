@@ -464,7 +464,7 @@ public partial class TransactionView : UserControl
         cursor = "";
         more = false;
         PageStatus.Text = "";
-        ResetSearch.Visibility = Visibility.Collapsed;
+        EmptyClearQuery.Visibility = ResetSearch.Visibility = Visibility.Collapsed;
         if (!keepRecord)
         {
             Rows.ItemsSource = null;
@@ -632,7 +632,7 @@ public partial class TransactionView : UserControl
             Rows.ItemsSource = null;
             ClearDetails();
         }
-        ResetSearch.Visibility = Visibility.Collapsed;
+        EmptyClearQuery.Visibility = ResetSearch.Visibility = Visibility.Collapsed;
         QueryStatus(L.T("조회 중…", "Searching…"));
         string search = Query.Text.Trim(), after = cursor;
         int filter = Filter.SelectedIndex;
@@ -708,6 +708,7 @@ public partial class TransactionView : UserControl
                 Rows.ScrollIntoView(restore ?? rows[0]);
             if (rows.Count == 1 && lsn != null)
                 Rows.SelectedIndex = 0;
+            EmptyClearQuery.Visibility = rows.Count == 0 && search.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
             ResetSearch.Visibility = rows.Count == 0 && (search.Length > 0 || filter != 0 || !records.IsEmpty) ? Visibility.Visible : Visibility.Collapsed;
             PageStatus.Text = rows.Count > 0 && (more || history.Count > 0)
                 ? L.T("{0:N0}–{1:N0}번째", "Records {0:N0}–{1:N0}", history.Count * pageSize + 1, history.Count * pageSize + rows.Count)
