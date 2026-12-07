@@ -149,7 +149,7 @@
     <Menu.Resources><ResourceDictionary Source="CompactMenu.xaml"/></Menu.Resources>
     <MenuItem x:Name="SaveCsv" Header="{loc:Ui Export}" HeaderTemplate="{DynamicResource Desk.ExportHeader}" IsEnabled="False"
        ToolTip="{loc:Ui ExportMatchingRecordsFromAllPages}" ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="{loc:Ui ExportAllSearchResults}">
-     <MenuItem x:Name="ExportResultsCsv" Header="{loc:Ui ExportAsCsv}" Click="SaveClick"/>
+     <MenuItem x:Name="ExportResultsCsv" Header="{loc:Ui ExportAsCsv}" InputGestureText="Ctrl+Shift+E" Click="SaveClick"/>
      <MenuItem x:Name="ExportPathsCsv" Click="SaveClick"/>
     </MenuItem>
    </Menu>

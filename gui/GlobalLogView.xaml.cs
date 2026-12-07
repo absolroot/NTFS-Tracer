@@ -1423,6 +1423,12 @@ public partial class GlobalLogView : UserControl
             e.Handled = true;
             FocusSearch();
         }
+        else if (e.Key == Key.E && Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift) &&
+                 SaveCsv.IsEnabled && !e.IsRepeat)
+        {
+            e.Handled = true;
+            SaveClick(ExportResultsCsv, e);
+        }
         else if (e.Key == Key.Escape && Inspector.IsVisible && selected != null)
         {
             if (Raw.IsKeyboardFocusWithin && Raw.SelectionLength > 1)
