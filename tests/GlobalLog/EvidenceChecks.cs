@@ -47,7 +47,24 @@ static partial class Program
         try
         {
             var filter = new GlobalLogFilter(Reasons: 0x3000);
-            long count = await q.ExportAsync(csv, source, filter, true, false, CancellationToken.None);
+            string occupied = csv + ".existing.csv";
+            const string originalContents = "existing export";
+            File.WriteAllText(occupied, originalContents);
+            long count;
+            try
+            {
+                try
+                {
+                    await q.ExportAsync(occupied, source, filter, true, false, CancellationToken.None);
+                    throw new InvalidOperationException("export accepted an existing destination");
+                }
+                catch (IOException) when (File.ReadAllText(occupied) == originalContents) { }
+
+                count = await q.ExportAsync(csv, source, filter, true, false, CancellationToken.None);
+                Require(count > 0 && File.ReadAllText(occupied) == originalContents,
+                    "retry with a new name did not preserve the previous CSV");
+            }
+            finally { File.Delete(occupied); }
             string hash;
             using (var file = File.OpenRead(source))
                 hash = Convert.ToHexString(SHA256.HashData(file)).ToLowerInvariant();
