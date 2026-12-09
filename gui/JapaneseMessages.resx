@@ -760,4 +760,5 @@ SHA-256  {2}
   <data name="Enter a decimal or 0x offset within range, or paste a copied selection range." xml:space="preserve"><value>範囲内の10進数または 0x のオフセットを入力するか、コピーした選択範囲を貼り付けてください。</value></data>
   <data name="Available offsets 0x{0:X}–0x{1:X}" xml:space="preserve"><value>移動可能な範囲 0x{0:X}–0x{1:X}</value></data>
   <data name="Copy ASCII display of selected bytes" xml:space="preserve"><value>選択バイトの ASCII 表示をコピー</value></data>
+  <data name="Copy saved path" xml:space="preserve"><value>保存先のパスをコピー</value></data>
 </root>

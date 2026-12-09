@@ -28,8 +28,25 @@ internal static class SavedOutput
                 status.Text = L.T("파일 위치를 열 수 없습니다. {0}", "Could not show the file location. {0}", path);
             }
         };
+        string copyCommand = L.T("저장 경로 복사", "Copy saved path");
+        var copy = new Hyperlink(new Run(copyCommand)) { ToolTip = path, Focusable = true };
+        copy.SetResourceReference(TextElement.ForegroundProperty, "Desk.Link");
+        AutomationProperties.SetName(copy, copyCommand + " · " + name);
+        copy.Click += (_, _) =>
+        {
+            try
+            {
+                Clipboard.SetText(path);
+            }
+            catch (ExternalException)
+            {
+                copy.ToolTip = L.T("클립보드를 사용할 수 없습니다. 다시 시도해 주세요.", "Clipboard unavailable. Try again.");
+            }
+        };
         status.Inlines.Clear();
         status.Inlines.Add(reveal);
+        status.Inlines.Add(new Run("  ·  "));
+        status.Inlines.Add(copy);
         status.Inlines.Add(new Run("   " + summary + "  ·  " + name) { ToolTip = path });
         status.Visibility = Visibility.Visible;
     }

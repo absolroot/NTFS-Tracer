@@ -7,6 +7,7 @@ using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Documents;
 using System.Windows.Threading;
 using JournalDesk;
 using Microsoft.Data.Sqlite;
@@ -268,6 +269,15 @@ static partial class Program
                     await Until(() => view.SelectedPosition == target.Position);
                     Require(search.Text.Length == 0 && exact.Text == target.Usn.ToString(CultureInfo.InvariantCulture) && clearQuery.Visibility == Visibility.Collapsed,
                         "clearing search also changed an independent filter");
+                    var status = new TextBlock();
+                    string firstSavedPath = Path.Combine(Path.GetTempPath(), "첫 번째 내보내기.csv");
+                    string secondSavedPath = Path.Combine(Path.GetTempPath(), "두 번째 내보내기.csv");
+                    SavedOutput.Show(status, firstSavedPath, "first export");
+                    Require(status.Inlines.OfType<Hyperlink>().Last().ToolTip as string == firstSavedPath,
+                        "the first copy link lost part of the saved path");
+                    SavedOutput.Show(status, secondSavedPath, "second export");
+                    Require(status.Inlines.OfType<Hyperlink>().Select(link => link.ToolTip as string)
+                        .SequenceEqual([secondSavedPath, secondSavedPath]), "the previous export path remained accessible");
                     Require(new MenuItemAutomationPeer(Find<MenuItem>("SaveCsv")).GetName() == "전체 검색 결과 내보내기" &&
                         Find<MenuItem>("ExportResultsCsv").Header.ToString() == "레코드 CSV…" &&
                         Find<MenuItem>("ExportPathsCsv").Header.ToString() == "경로와 근거를 포함한 CSV…",
