@@ -431,13 +431,9 @@ public partial class TransactionView : UserControl
             Filter = L.T("CSV 파일|*.csv", "CSV files|*.csv"),
             OverwritePrompt = false
         };
+        SavedOutput.RequireNewCsvName(dialog);
         if (dialog.ShowDialog(Window.GetWindow(this)) != true)
             return;
-        if (File.Exists(dialog.FileName))
-        {
-            State.Text = L.T("이름이 같은 파일이 있습니다. 새 파일 이름으로 저장해 주세요.", "A file with that name already exists. Choose a new file name.");
-            return;
-        }
         string search = Query.Text.Trim(), source = evidence.Name, hash = sourceHash;
         int filter = Filter.SelectedIndex;
         bool reverse = descending;

@@ -44,7 +44,6 @@
   <data name="&lt;1 ms before" xml:space="preserve"><value>1 ms 未満前</value></data>
   <data name="A 128-bit identifier cannot be matched directly to a 64-bit MFT reference." xml:space="preserve"><value>128 ビット識別子は 64 ビットの MFT 参照と直接照合できません。</value></data>
   <data name="A cycle in the parent references prevents reconstruction of the complete path." xml:space="preserve"><value>親参照が循環しているため、完全なパスを復元できません。</value></data>
-  <data name="A file with that name already exists. Choose a new file name." xml:space="preserve"><value>同名のファイルが既に存在します。新しいファイル名を指定してください。</value></data>
   <data name="A file with this name already exists. Choose a new CSV file name." xml:space="preserve"><value>同名のファイルが既に存在します。別の CSV ファイル名を指定してください。</value></data>
   <data name="A length was recorded, but no bytes were recovered." xml:space="preserve"><value>長さは記録されていますが、バイトを復元できませんでした。</value></data>
   <data name="A recorded name cannot be used in a path." xml:space="preserve"><value>記録された名前をパスに使用できません。</value></data>

@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Documents;
+using Microsoft.Win32;
 
 namespace JournalDesk;
 
@@ -49,6 +50,19 @@ internal static class SavedOutput
         status.Inlines.Add(copy);
         status.Inlines.Add(new Run("   " + summary + "  ·  " + name) { ToolTip = path });
         status.Visibility = Visibility.Visible;
+    }
+
+    internal static void RequireNewCsvName(SaveFileDialog dialog)
+    {
+        dialog.FileOk += (_, args) =>
+        {
+            if (!File.Exists(dialog.FileName))
+                return;
+            args.Cancel = true;
+            MessageBox.Show(L.T("같은 이름의 파일이 있습니다. 새로운 CSV 파일 이름을 지정해 주세요.",
+                "A file with this name already exists. Choose a new CSV file name."),
+                dialog.Title, MessageBoxButton.OK, MessageBoxImage.Information);
+        };
     }
 
     // A single absolute shell item and zero children selects the file in its parent folder.
