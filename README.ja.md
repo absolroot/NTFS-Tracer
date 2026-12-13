@@ -27,7 +27,7 @@
 
 <p align="center"><strong><a href="https://github.com/absolroot/NTFS-Tracer/releases/latest">Windows x64・x86 版をダウンロード</a></strong> · <a href="#調査機能">調査機能</a> · <a href="#使い方">使い方</a> · <a href="#対応する入力">対応形式</a> · <a href="#調査例とツールの比較">調査例</a></p>
 
-> **Windows x64** · GPUI `ntfs-desktop.exe` · Classic `NtfsTracer.exe` · [実行ファイルと対応機能](desktop/README.md#ja)
+> **Windows x64 / x86** · GPUI `ntfs-desktop.exe` · Classic `NtfsTracer.exe` · [実行ファイルと対応機能](desktop/README.md#ja)
 
 <!-- showcase:ntfs-walkthrough -->
 <p align="center"><a href="docs/media/features/ntfs-walkthrough.gif"><img src="docs/media/features/ntfs-walkthrough.gif" width="900" alt="NTFS Tracer でファイル名の変更を見つけ、元の記録と照合する操作"></a></p>

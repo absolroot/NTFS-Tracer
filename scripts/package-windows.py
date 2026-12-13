@@ -3,6 +3,8 @@
 import argparse
 import hashlib
 import json
+import os
+import runpy
 import struct
 import subprocess
 from pathlib import Path
@@ -90,10 +92,20 @@ def write_zip(path, files):
     with ZipFile(path) as archive:
         if (bad_file := archive.testzip()) is not None:
             raise ValueError(f"Could not verify {bad_file} in {path}")
+    if not os.getenv("FORENSIC_BUILD_ROOTS"):
+        guard = runpy.run_path(str(ROOT / "desktop/bundle.py"))
+        guard["validate"](path, set(files))
     print(f"{path.name}: {path.stat().st_size:,} bytes", flush=True)
 
 
 def main():
+    if not os.getenv("FORENSIC_BUILD_ROOTS"):
+        # Keep the stand-alone Classic packaging command safe as well.
+        flags = ["-Ctarget-feature=+crt-static"]
+        for source, label in ((Path.home(), "profile"), (ROOT, "source"),
+                              (Path(os.getenv("CARGO_HOME", Path.home() / ".cargo")), "cargo")):
+            flags.append(f"--remap-path-prefix={source.resolve()}={label}")
+        os.environ["CARGO_ENCODED_RUSTFLAGS"] = "\x1f".join(flags)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path, help="New directory for ZIPs and SHA256SUMS.txt")
     parser.add_argument("--runtime-version", required=True, help="Exact version of the bundled .NET 10 runtime packs")
@@ -134,7 +146,7 @@ def main():
                 publish_dir = staging / f"{arch}-{profile}"
                 run("dotnet", "publish", GUI, "-c", "Release", "-r", f"win-{arch}", "-o", publish_dir,
                     f"-p:PublishProfile={profile}", f"-p:JournalIndexPath={engine}",
-                    f"-p:RuntimeFrameworkVersion={runtime_version}")
+                    f"-p:RuntimeFrameworkVersion={runtime_version}", "-p:DebugType=None", "-p:DebugSymbols=false")
                 files = app_files(publish_dir, machine)
                 files.update(common_notices)
                 if profile == "Portable":

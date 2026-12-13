@@ -343,8 +343,8 @@ impl Desktop {
                     .child(p.field_at(
                         "input-image-id",
                         i,
-                        tr("파일 참조", "File reference"),
-                        o.file_reference.clone(),
+                        tr("추출 기록", "Manifest"),
+                        o.manifest_path.display().to_string(),
                         cx,
                     ));
             }
@@ -594,26 +594,28 @@ impl Desktop {
         let side = side
             .child(row().px(px(12.)).mt(px(8.)).child(p.button(
                 "languages",
-                tr("English", "한국어"),
+                forensic_locale::LANGUAGES[forensic_locale::current()].1,
                 false,
-                Cmd::Language,
+                Cmd::Menu(3),
                 cx,
             )))
-            .when(mail, |s| {
-                s.child(p.rule().my(px(10.)))
-                    .child(row().px(px(12.)).child(p.button(
-                        "file",
-                        tr("디스크 이미지", "Disk image"),
-                        false,
-                        Cmd::Discover(crate::discovery::Find::Image),
-                        cx,
-                    )))
-            })
+            .child(p.rule().my(px(10.)))
+            .child(row().px(px(12.)).child(p.button(
+                "file",
+                tr("디스크 이미지", "Disk image"),
+                false,
+                Cmd::Discover(crate::discovery::Find::Image),
+                cx,
+            )))
             .when(!mail, |s| {
                 s.child(p.rule().my(px(10.)))
                     .child(row().px(px(12.)).child(p.button(
                         "file-text",
-                        tr("로그 분석·카빙", "Logs and carving"),
+                        if self.image_log.is_some() {
+                            tr("추출한 $LogFile 열기", "Open extracted $LogFile")
+                        } else {
+                            tr("로그 분석·카빙", "Logs and carving")
+                        },
                         false,
                         Cmd::Logs(log_tool::Inspect::Start),
                         cx,

@@ -27,7 +27,7 @@
 
 <p align="center"><strong><a href="https://github.com/absolroot/NTFS-Tracer/releases/latest">Windows x64·x86 다운로드</a></strong> · <a href="#조사-기능">조사 기능</a> · <a href="#시작하기">시작하기</a> · <a href="#어떤-자료를-열-수-있나요">지원 형식</a> · <a href="#조사-예시와-도구-비교">조사 예시</a></p>
 
-> **Windows x64** · GPUI `ntfs-desktop.exe` · Classic `NtfsTracer.exe` · [실행 파일과 지원 기능](desktop/README.md#ko)
+> **Windows x64 / x86** · GPUI `ntfs-desktop.exe` · Classic `NtfsTracer.exe` · [실행 파일과 지원 기능](desktop/README.md#ko)
 
 <!-- showcase:ntfs-walkthrough -->
 <p align="center"><a href="docs/media/features/ntfs-walkthrough.gif"><img src="docs/media/features/ntfs-walkthrough.gif" width="900" alt="NTFS Tracer에서 파일의 이름 변경 기록을 찾아 원본과 대조하는 과정"></a></p>

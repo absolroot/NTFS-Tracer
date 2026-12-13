@@ -41,6 +41,13 @@ public partial class App : Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
+        if (e.Args is ["--journal-image-pipe"])
+        {
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            int result = Task.Run(ImagePipe.RunAsync).GetAwaiter().GetResult();
+            Shutdown(result);
+            return;
+        }
         EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent, new RoutedEventHandler(EnableCellSelection));
         EventManager.RegisterClassHandler(typeof(Window), Mouse.PreviewMouseDownEvent, new MouseButtonEventHandler(ReleasePointerFocus), true);
         EventManager.RegisterClassHandler(typeof(Button), FrameworkElement.LoadedEvent, new RoutedEventHandler(SetUpButton));

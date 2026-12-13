@@ -1,6 +1,7 @@
 """Assemble Windows packages using the verified Classic build and the GPUI release profile."""
 import hashlib
 import json
+import os
 from pathlib import Path
 import struct
 import subprocess
@@ -41,18 +42,61 @@ def notices():
     return "\n\n".join(chunks).encode()
 
 
-def contains_profile(stream, header):
-    profile = str(Path.home()) + "\\"
-    markers = [profile.encode(codec) for codec in ("utf-8", "utf-16-le")]
+def build_markers():
+    paths = [str(Path.home()), str(base), *os.environ.get("FORENSIC_BUILD_ROOTS", "").split(";")]
+    paths += [os.environ.get(key, "") for key in ("CARGO_HOME", "RUSTUP_HOME", "GITHUB_WORKSPACE", "RUNNER_TEMP")]
+    # Account for both Rust file!() and wide C/C++ assertion strings, even from a different builder.
+    paths += [":/Users/", ":/Documents and Settings/", ":/actions-runner/", ":/a/_temp/"]
+    return {path.replace("\\", "/").replace("/", sep).lower().encode(encoding)
+            for path in paths if len(path) > 3
+            for sep in ("/", "\\") for encoding in ("utf-8", "utf-16-le")}
+
+
+def check_stream(stream, name):
+    markers = build_markers()
     overlap = max(map(len, markers)) - 1
-    data = header
-    while True:
+    # Signed .NET runtime code carries Microsoft's CI root. It is not the
+    # publisher's checkout. Match our own GITHUB_WORKSPACE above regardless.
+    vendors = (":\\a\\_work\\1\\s\\src\\runtime\\", ":\\a\\_work\\1\\s\\third_party\\edge_webview2\\")
+    overlap = max(overlap, max(map(len, vendors)) * 2)
+    tail = b""
+    while chunk := stream.read(1024 * 1024):
+        data = tail + chunk.lower()
+        for codec in ("ascii", "utf-16-le"):
+            prefix = ":\\a\\_work\\".encode(codec)
+            if prefix in data:
+                # Check complete matches now, leave boundary-spanning matches for the next chunk.
+                known = tuple(root.encode(codec) for root in vendors)
+                start = data.find(prefix)
+                while start >= 0:
+                    if not any(k.startswith(data[start:start+len(k)]) for k in known):
+                        raise ValueError(f"Unexpected CI checkout path in {name}")
+                    start = data.find(prefix, start + len(prefix))
         if any(marker in data for marker in markers):
-            return True
-        chunk = stream.read(1024 * 1024)
-        if not chunk:
-            return False
-        data = data[-overlap:] + chunk
+            raise ValueError(f"Build path found in {name}. Rebuild with release-env.ps1.")
+        tail = data[-overlap:]
+
+
+def check_files(paths):
+    for path in paths:
+        with path.open("rb") as stream:
+            check_stream(stream, path.name)
+
+
+def test_build_paths():
+    from io import BytesIO
+    for encoding in ("utf-8", "utf-16-le"):
+        for path in (r"C:\Users\Example\src\case.rs", "D:/USERS/기록/cache", str(base / "desktop")):
+            sample = path.encode(encoding)
+            for prefix in (0, 1024 * 1024 - 9):
+                try:
+                    check_stream(BytesIO(b"x" * prefix + sample), "sample")
+                except ValueError as error:
+                    assert path not in str(error)
+                else:
+                    raise AssertionError("Missed a build path")
+        check_stream(BytesIO("cargo/registry/src/crate/file.rs".encode(encoding)), "sample")
+    print("Build path checks passed: both encodings, both separators and split paths.")
 
 
 def validate(path, expected):
@@ -66,12 +110,11 @@ def validate(path, expected):
                     or entry.name.lower() in {".env", "thumbs.db", ".ds_store"}
                     or ".." in entry.parts or entry.is_absolute()):
                 raise ValueError(name)
-            if name.endswith(".exe") or name == "NtfsTracer.libewf.dll":
+            with z.open(name) as stream:
+                check_stream(stream, name)
+            if name.lower().endswith((".exe", ".dll")):
                 with z.open(name) as stream:
                     header = stream.read(4096)
-                    if contains_profile(stream, header):
-                        print(f"Warning: {name} embeds a Windows user profile path. "
-                              "Rebuild from a neutral checkout, Cargo home and target directory.", file=sys.stderr)
                 offset = struct.unpack_from("<I", header, 60)[0]
                 machine = struct.unpack_from("<H", header, offset + 4)[0]
                 if machine != (0x14C if "Windows-x86" in path.name else 0x8664):
@@ -83,6 +126,9 @@ def main():
     classic, binaries, output = map(Path, sys.argv[1:])
     output.mkdir(parents=True, exist_ok=False)
     rust_notices = notices()
+    # Also inspect inputs which .NET compresses inside single-file executables.
+    workers = ["mail-evidence-preview.exe", "mailviewer-engine.exe"] if mail else ["ntfstracer-cli.exe"]
+    check_files(binaries / worker for worker in workers)
     if mail:
         pairs = [("compact", False), ("standalone", True)]
     else:
@@ -93,13 +139,13 @@ def main():
             src = classic / name
             if not name.startswith(f"NTFS-Tracer-v{version}-") or checksum(src) != sha:
                 raise ValueError(name)
-            if "Windows-x64" in name:
+            if "Windows-x64" in name or "Windows-x86" in name:
                 pairs.append((name, False))
             else:
                 (output / name).write_bytes(src.read_bytes())
                 validate(output / name, {"CMakeLists.txt"} if "source" in name else
                          {legacy, "ntfstracer-cli.exe", "NtfsTracer.libewf.dll"})
-        if len(manifest) != 5 or len(pairs) != 2:
+        if len(manifest) != 5 or len(pairs) != 4:
             raise ValueError("Missing NTFS release variants")
     for variant, standalone in pairs:
         name = f"Mail-Evidence-v{version}-win-x64-{variant}.zip" if mail else variant
@@ -109,7 +155,8 @@ def main():
             (output / name).write_bytes((classic / name).read_bytes())
             expected.add("ntfstracer-cli.exe")
         with ZipFile(path, "a" if not mail else "w", compression=ZIP_DEFLATED, compresslevel=6, strict_timestamps=False) as z:
-            z.write(binaries / app, app)
+            binary_dir = binaries.parent / "i686-pc-windows-msvc/quick" if "Windows-x86" in name else binaries
+            z.write(binary_dir / app, app)
             z.write(desktop / "README.md", "DESKTOP.md")
             z.writestr("Notices/GPUI-dependencies.txt", rust_notices)
             if mail:
@@ -139,4 +186,9 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] == ["--self-test"]:
+        test_build_paths()
+    elif len(sys.argv) > 2 and sys.argv[1] == "--check-files":
+        check_files(map(Path, sys.argv[2:]))
+    else:
+        main()

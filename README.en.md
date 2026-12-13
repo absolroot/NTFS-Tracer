@@ -27,7 +27,7 @@
 
 <p align="center"><strong><a href="https://github.com/absolroot/NTFS-Tracer/releases/latest">Download for Windows x64 or x86</a></strong> · <a href="#investigation-features">Investigation features</a> · <a href="#quick-start">Quick start</a> · <a href="#supported-inputs">Supported inputs</a> · <a href="#investigation-examples-and-tool-comparisons">Investigation examples</a></p>
 
-> **Windows x64** · GPUI `ntfs-desktop.exe` · Classic `NtfsTracer.exe` · [Executables and feature support](desktop/README.md#en)
+> **Windows x64 / x86** · GPUI `ntfs-desktop.exe` · Classic `NtfsTracer.exe` · [Executables and feature support](desktop/README.md#en)
 
 <!-- showcase:ntfs-walkthrough -->
 <p align="center"><a href="docs/media/features/ntfs-walkthrough.gif"><img src="docs/media/features/ntfs-walkthrough.gif" width="900" alt="Tracing a file rename to its source records in NTFS Tracer"></a></p>

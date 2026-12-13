@@ -84,7 +84,10 @@ impl ImageExport {
     }
 }
 fn bridge_error<'a>(result: &'a Value, raw: &'a str) -> &'a str {
-    match result["errorCode"].as_str() {
+    match result["errorCode"]
+        .as_str()
+        .or_else(|| result["error_code"].as_str())
+    {
         Some("physical-ntfs") => tr(
             "물리 디스크의 NTFS 볼륨을 선택하세요. 논리 이미지 검색은 지원하지 않습니다.",
             "Choose a physical disk image with an NTFS volume. Logical images are unsupported.",
@@ -111,7 +114,8 @@ fn bridge_error<'a>(result: &'a Value, raw: &'a str) -> &'a str {
 
 fn image_request<T: DeserializeOwned>(request: Value, cancel: &Cancel) -> Result<T> {
     cancel.check()?;
-    let result: Value = Pipe::start()?.json(request, cancel)?;
+    let result: Value =
+        Pipe::spawn("NtfsTracer.exe", &["--journal-image-pipe"])?.json(request, cancel)?;
     if let Some(error) = result["error"].as_str() {
         bail!("{}", bridge_error(&result, error));
     }
@@ -159,7 +163,7 @@ pub fn extract_image(
         )
     );
     cancel.check()?;
-    let folder = tempfile::Builder::new().prefix("Mail-").tempdir_in(out)?;
+    let folder = tempfile::Builder::new().prefix("NTFS-").tempdir_in(out)?;
     let files: Vec<Extracted> = image_request(
         json!({"op":"image_extract","image":image,"volume_id":volume,"chosen":chosen,"destination":folder.path()}),
         cancel,
@@ -178,13 +182,13 @@ pub fn extract_image(
                 && origin.manifest_path.starts_with(folder.path())
                 && file.path.is_file()
                 && origin.manifest_path.is_file()
-                && file.path.metadata()?.len() == entry.length
+                && file.path.metadata()?.len() > 0
                 && origin.image_path == image
                 && origin.file_path == entry.path
-                && origin.file_reference == entry.file_reference.to_string(),
+                && origin.file_reference.is_empty(),
             tr(
-                "추출한 파일의 위치, 참조 번호 또는 크기가 다릅니다.",
-                "Extracted path, reference or size differs."
+                "추출한 파일의 경로나 내용을 확인할 수 없습니다.",
+                "Missing or unexpected extracted artifact."
             )
         );
         let mut input = std::fs::File::open(&file.path)?;
@@ -362,8 +366,12 @@ struct Pipe {
 }
 impl Pipe {
     fn start() -> Result<Self> {
+        Self::spawn("MailBridge.exe", &[])
+    }
+    fn spawn(program: &str, args: &[&str]) -> Result<Self> {
         let mut child = Guard(
-            command("MailBridge.exe")?
+            command(program)?
+                .args(args)
                 .stdin(Stdio::piped())
                 .stdout(Stdio::piped())
                 .spawn()?,

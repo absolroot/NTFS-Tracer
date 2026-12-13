@@ -48,6 +48,7 @@ $LogFile
 *.ntfs-tracer-case
 *.csv
 *.tsv
+!desktop/crates/forensic-locale/src/catalog.tsv
 *.dd
 *.raw
 *.img

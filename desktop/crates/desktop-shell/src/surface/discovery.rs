@@ -217,25 +217,34 @@ impl Desktop {
             .flex_shrink_0()
             .px(px(12.))
             .gap(px(8.))
-            .child(p.tab(
-                tr("폴더 지정", "Folder"),
-                !outlook && !f.image,
-                action(Find::Local),
-                cx,
-            ))
-            .child(p.tab(
-                tr("Outlook 저장 위치", "Outlook locations"),
-                outlook,
-                action(Find::Outlook),
-                cx,
-            ))
-            .child(p.tab(
-                tr("디스크 이미지", "Disk image"),
-                f.image,
-                action(Find::Image),
-                cx,
+            .child(bold(
+                tr("볼륨 및 추출 대상", "Volume and artifacts"),
+                14.,
+                p.ink,
             ))
             .child(spacer());
+        if self.product == Product::Mail {
+            top = top
+                .child(p.tab(
+                    tr("폴더 지정", "Folder"),
+                    !outlook && !f.image,
+                    action(Find::Local),
+                    cx,
+                ))
+                .child(p.tab(
+                    tr("Outlook 저장 위치", "Outlook locations"),
+                    outlook,
+                    action(Find::Outlook),
+                    cx,
+                ));
+            if f.image && !busy {
+                top = top.child(p.link(
+                    tr("볼륨 전체 검색", "Scan volume"),
+                    action(Find::Entire),
+                    cx,
+                ));
+            }
+        }
         if busy {
             top = top
                 .child(label(
@@ -249,13 +258,6 @@ impl Desktop {
                 ))
                 .child(p.button("x", tr("취소", "Cancel"), false, Cmd::Cancel, cx));
         } else {
-            if f.image {
-                top = top.child(p.link(
-                    tr("볼륨 전체 검색", "Scan volume"),
-                    action(Find::Entire),
-                    cx,
-                ));
-            }
             if !outlook && !f.image {
                 top = top.child(p.check(
                     tr("하위 폴더 포함", "Include subfolders"),
@@ -268,7 +270,7 @@ impl Desktop {
                 top = top.child(p.button(
                     "search",
                     if f.image {
-                        tr("기본 위치 검색", "Scan defaults")
+                        tr("볼륨 확인", "Read volumes")
                     } else {
                         tr("찾기", "Find")
                     },
@@ -419,7 +421,7 @@ impl Desktop {
                                     } else if d.entire {
                                         tr("볼륨 전체", "Entire volume")
                                     } else {
-                                        tr("기본 위치", "Default locations")
+                                        tr("선택됨", "Selected")
                                     },
                                     12.,
                                     p.muted,
@@ -524,12 +526,12 @@ impl Desktop {
             if n == 0 && scan.issues.is_empty() {
                 body = body.child(p.notice(
                     "search",
-                    tr("메일 파일을 찾지 못했습니다.", "No mail files found."),
+                    tr(
+                        "추출 가능한 NTFS 자료가 없습니다.",
+                        "No NTFS artifacts found.",
+                    ),
                     if f.image {
-                        tr(
-                            "기본 위치 외의 폴더는 볼륨 전체 검색으로 확인할 수 있습니다.",
-                            "Scan the entire volume to include other locations.",
-                        )
+                        tr("선택한 볼륨을 확인하세요.", "Check the selected volume.")
                     } else if outlook {
                         tr("다른 저장 위치를 확인하세요.", "Check other locations.")
                     } else {
@@ -612,7 +614,7 @@ impl Desktop {
                     }))
                     .child(
                         p.button("copy", "", false, Cmd::Copy(path.clone()), cx)
-                            .aria_label(tr("메일 파일 경로 복사", "Copy mail path"))
+                            .aria_label(tr("경로 복사", "Copy path"))
                             .opacity(0.)
                             .group_hover(format!("scan-{i}"), |s| s.opacity(1.))
                             .focus_visible(|s| s.opacity(1.)),
@@ -683,7 +685,7 @@ impl Desktop {
                 if outlook {
                     "PST · OST"
                 } else {
-                    tr("메일 파일과 메일 저장소", "Mail files and stores")
+                    "$J · $MFT · $LogFile"
                 },
                 13.,
                 p.muted,
@@ -694,12 +696,12 @@ impl Desktop {
             {
                 body = body.child(p.notice(
                     "search",
-                    if f.image{tr("NTFS 볼륨에서 메일 파일 찾기", "Find mail files on an NTFS volume")}else if outlook {
+                    if f.image{tr("NTFS 볼륨에서 원본 추출", "Extract from an NTFS volume")}else if outlook {
                         tr("Outlook 데이터 파일 찾기", "Find Outlook data files")
                     } else {
                         tr("폴더에서 메일 파일 찾기", "Find mail files in a folder")
                     },
-                    if f.image{tr("기본 위치에서는 사용자별 Outlook 폴더, 바탕 화면과 다운로드 폴더를 검색합니다. 선택한 파일과 추출 기록은 새 폴더에 저장합니다.", "Defaults include Outlook, Desktop and Downloads for each user. Selected files and the extraction log go in a new folder.")}else{tr("찾은 파일 중 선택한 항목만 원본 목록에 추가됩니다.", "Only selected files are added as sources.")},
+                    if f.image{tr("볼륨과 추출할 파일을 선택하세요. 추출 기록은 새 폴더에 함께 저장합니다.", "Select a volume and the files to extract. A new folder holds the files and manifest.")}else{tr("찾은 파일 중 선택한 항목만 원본 목록에 추가됩니다.", "Only selected files are added as sources.")},
                 ));
             }
         }
@@ -717,7 +719,7 @@ impl Desktop {
                             cx,
                         ))
                     })
-                    .child(bold(tr("메일 파일 찾기", "Find mail files"), 15., p.ink))
+                    .child(bold(tr("디스크 이미지", "Disk image"), 15., p.ink))
                     .child(spacer())
                     .child(label(
                         if busy {

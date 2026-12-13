@@ -242,7 +242,7 @@ impl Desktop {
                             .iter()
                             .map(|item| view_logic::Candidate {
                                 path: item.path.clone(),
-                                length: Some(item.length),
+                                length: None,
                                 root: PathBuf::new(),
                             })
                             .collect();
@@ -261,7 +261,7 @@ impl Desktop {
                                         o.image_path == image_path
                                             && o.volume_offset == v.offset
                                             && o.file_path == entry.path
-                                            && o.file_reference == entry.file_reference.to_string()
+                                            && o.file_reference.is_empty()
                                             && p.is_file()
                                     })
                                 }) {
@@ -274,16 +274,27 @@ impl Desktop {
                         s.message.clear();
                     }
                     Ok(Done::Files(out)) => {
-                        let files = out.commit();
-                        let paths = files
-                            .into_iter()
-                            .map(|file| {
+                        let mut paths = Vec::new();
+                        s.image_log = None;
+                        s.origins.clear();
+                        s.discovered.clear();
+                        for file in out.commit() {
+                            if file.origin.file_path == std::path::Path::new(r"\$LogFile") {
+                                s.image_log = Some(file.path);
+                            } else {
                                 s.origins.insert(file.path.clone(), file.origin);
-                                file.path
-                            })
-                            .collect();
+                                paths.push(file.path);
+                            }
+                        }
                         s.finder = None;
-                        s.merge_mail(paths, true, w, cx);
+                        s.invalid = None;
+                        s.paths = locations::source_slots(s.product, paths);
+                        s.changed_sources = true;
+                        s.settings = true;
+                        s.sync_sources(w, cx);
+                        if s.paths.is_empty() && s.image_log.is_some() {
+                            s.log_command(log_tool::Inspect::Start, w, cx);
+                        }
                         w.focus(&s.focus, cx);
                     }
                     Err(e) => s.message = e.to_string(),

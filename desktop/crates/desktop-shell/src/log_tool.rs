@@ -178,6 +178,11 @@ impl Desktop {
             let path = cx.new(|cx| {
                 InputState::new(w, cx).placeholder(tr("분석할 파일의 전체 경로", "Full file path"))
             });
+            if let Some(extracted) = &self.image_log {
+                path.update(cx, |s, cx| {
+                    s.set_value(extracted.to_string_lossy().into_owned(), w, cx)
+                });
+            }
             let search = cx.new(|cx| {
                 InputState::new(w, cx).placeholder(tr(
                     "이름, 값 또는 번호 검색",
