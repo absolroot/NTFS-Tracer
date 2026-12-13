@@ -79,3 +79,5 @@ $LogFile
 *.sqlite3-journal
 *.zip
 *.zip.partial
+*.log
+Thumbs.db
