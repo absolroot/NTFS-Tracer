@@ -1,0 +1,324 @@
+{
+  "ntfs-search": {
+    "size": [
+      1080,
+      483
+    ],
+    "frames": 36,
+    "ms": 6020,
+    "clicks": [
+      [
+        1409,
+        130,
+        38
+      ],
+      [
+        2539,
+        40,
+        37
+      ],
+      [
+        3765,
+        540,
+        219
+      ]
+    ],
+    "gif": "05c0420f5ac6837ba375418c43960ede634d458f7398a6a3b18059d13e1d48a3",
+    "png": "286569930d76d51afa6020e5d55691b068216b55bf0d02fa021883945116d0e1",
+    "scenes": [
+      "start",
+      "record",
+      "record"
+    ],
+    "hold": {
+      "focus": 190,
+      "typing": 210,
+      "query": 340,
+      "matches": 850
+    },
+    "cover": [
+      [
+        [
+          21,
+          170,
+          1452,
+          738
+        ],
+        [
+          0,
+          0,
+          1080,
+          429
+        ]
+      ]
+    ],
+    "rests": {
+      "start": 543,
+      "focus": 1657,
+      "typing": 1830,
+      "query": 2070,
+      "matches": 3074,
+      "record": 4974
+    },
+    "poster_ms": 4974,
+    "playback_speed": 1.15,
+    "focus": {
+      "basis": 1280,
+      "height": 155,
+      "views": {
+        "start": [
+          12,
+          97,
+          818
+        ]
+      },
+      "locked": true
+    },
+    "cues": {
+      "start": "Search by current or previous file name",
+      "matches": "Matching changes in the USN journal",
+      "record": "The selected record shows the new name"
+    }
+  },
+  "ntfs-fields": {
+    "size": [
+      1080,
+      724
+    ],
+    "frames": 23,
+    "ms": 6240,
+    "clicks": [
+      [
+        1452,
+        588,
+        225
+      ],
+      [
+        3835,
+        795,
+        225
+      ]
+    ],
+    "gif": "8612434b50c9b3af635a9f26c409a9e970e91d1bcd0189e70a553fc047b535a4",
+    "png": "08342ab5671030d0e70b8fd906315b59627fd618222dcbfcc4a2d8abda4f4150",
+    "scenes": [
+      "record",
+      "json",
+      "fields"
+    ],
+    "hold": {
+      "record": 1300,
+      "fields": 2180,
+      "json": 2580
+    },
+    "cover": [
+      [
+        [
+          1060,
+          170,
+          2219,
+          889
+        ],
+        [
+          0,
+          0,
+          1080,
+          670
+        ]
+      ]
+    ],
+    "rests": {
+      "record": 565,
+      "fields": 2565,
+      "json": 5122
+    },
+    "poster_ms": 2565,
+    "playback_speed": 1.15,
+    "focus": {
+      "basis": 1280,
+      "height": 242,
+      "views": {
+        "record": [
+          606,
+          97,
+          662
+        ]
+      },
+      "locked": true
+    },
+    "cues": {
+      "record": "Inspect the selected USN record",
+      "fields": "File name, timestamp and reason flags",
+      "json": "The same record as JSON"
+    }
+  },
+  "ntfs-history": {
+    "size": [
+      1080,
+      1101
+    ],
+    "frames": 23,
+    "ms": 6320,
+    "clicks": [
+      [
+        1739,
+        540,
+        557
+      ],
+      [
+        4000,
+        541,
+        208
+      ]
+    ],
+    "gif": "59ea0cce9abdd714dff6eb04b28d4c662df635fd75d5af34e0384d94d6295a6f",
+    "png": "ca7f979e9603cb3880e0177df8860fc7e092b4a20f9e6b7b813f43ef3983d22c",
+    "scenes": [
+      "created",
+      "renamed",
+      "renamed"
+    ],
+    "hold": {
+      "created": 1630,
+      "previous": 2070,
+      "renamed": 2480
+    },
+    "cover": [
+      [
+        [
+          1057,
+          170,
+          2217,
+          1295
+        ],
+        [
+          0,
+          0,
+          1080,
+          1047
+        ]
+      ]
+    ],
+    "rests": {
+      "created": 709,
+      "previous": 2778,
+      "renamed": 5243
+    },
+    "poster_ms": 5243,
+    "playback_speed": 1.15,
+    "focus": {
+      "basis": 1280,
+      "height": 378,
+      "views": {
+        "created": [
+          12,
+          97,
+          588
+        ],
+        "previous": [
+          604,
+          97,
+          663
+        ]
+      },
+      "locked": false
+    },
+    "cues": {
+      "created": "Follow a file through its history",
+      "previous": "The record for the previous name",
+      "renamed": "The record for the new name"
+    }
+  },
+  "ntfs-compare": {
+    "size": [
+      1080,
+      868
+    ],
+    "frames": 12,
+    "ms": 4770,
+    "clicks": [
+      [
+        1887,
+        878,
+        50
+      ]
+    ],
+    "gif": "3244627b3d301d845573b9611f5316abd2abacf7fe2702d031bfb2cb7a0d7ab6",
+    "png": "478f3522518368d3cd7eaeb5046d5b26c2333035725dd95402c9c7b49b678c05",
+    "scenes": [
+      "renamed",
+      "compare",
+      "compare"
+    ],
+    "hold": {
+      "renamed": 1800,
+      "compare": 3150
+    },
+    "cover": [
+      [
+        [
+          38,
+          231,
+          1116,
+          637
+        ],
+        [
+          0,
+          0,
+          1080,
+          407
+        ]
+      ],
+      [
+        [
+          1124,
+          231,
+          2202,
+          637
+        ],
+        [
+          0,
+          407,
+          1080,
+          814
+        ]
+      ]
+    ],
+    "rests": {
+      "renamed": 783,
+      "compare": 3396
+    },
+    "poster_ms": 3396,
+    "playback_speed": 1.15,
+    "focus": {
+      "basis": 1280,
+      "height": 294,
+      "views": {
+        "renamed": [
+          604,
+          97,
+          663
+        ],
+        "compare": [
+          [
+            22,
+            132,
+            616,
+            232
+          ],
+          [
+            642,
+            132,
+            616,
+            232
+          ]
+        ]
+      },
+      "locked": false
+    },
+    "cues": {
+      "renamed": "Compare the two records behind a rename",
+      "compare": "Previous and new file names in UTF-16"
+    }
+  }
+}

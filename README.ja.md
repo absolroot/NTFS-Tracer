@@ -1,6 +1,18 @@
-# NTFS Tracer
+<p align="center">
+  <img src="docs/media/logo.svg" width="96" height="96" alt="NTFS Tracer のロゴ">
+</p>
+
+<h1 align="center">NTFS Tracer</h1>
 
 <h3 align="center">ディスクイメージから NTFS ログを直接解析できます。</h3>
+
+<!-- showcase:languages -->
+<p align="center">
+  <a href="README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/features/en-dark.svg"><img src="docs/media/features/en-light.svg" alt="English" height="32"></picture></a>
+  <a href="README.ko.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/features/ko-dark.svg"><img src="docs/media/features/ko-light.svg" alt="한국어" height="32"></picture></a>
+  <strong><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/features/ja-active-dark.svg"><img src="docs/media/features/ja-active-light.svg" alt="日本語" height="32"></picture></strong>
+</p>
+<!-- /showcase:languages -->
 
 <p align="center"><strong>Windows アプリひとつでファイル名を検索し、名前の変更、移動、削除の履歴を元のレコードまでたどれます。</strong></p>
 
@@ -13,7 +25,13 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/absolroot/NTFS-Tracer?color=blue" alt="Apache 2.0 ライセンス"></a>
 </p>
 
-[Windows x64・x86 版をダウンロード](https://github.com/absolroot/NTFS-Tracer/releases/latest) · [한국어](README.ko.md) · [English](README.md)
+<p align="center"><strong><a href="https://github.com/absolroot/NTFS-Tracer/releases/latest">Windows x64・x86 版をダウンロード</a></strong> · <a href="#調査機能">調査機能</a> · <a href="#使い方">使い方</a> · <a href="#対応する入力">対応形式</a> · <a href="#調査例とツールの比較">調査例</a></p>
+
+> **Windows x64** · GPUI `ntfs-desktop.exe` · Classic `NtfsTracer.exe` · [実行ファイルと対応機能](desktop/README.md#ja)
+
+<!-- showcase:ntfs-walkthrough -->
+<p align="center"><a href="docs/media/features/ntfs-walkthrough.gif"><img src="docs/media/features/ntfs-walkthrough.gif" width="900" alt="NTFS Tracer でファイル名の変更を見つけ、元の記録と照合する操作"></a></p>
+<!-- /showcase:ntfs-walkthrough -->
 
 ## NTFS Tracer を使う理由
 
@@ -23,14 +41,26 @@
 
 ## 調査機能
 
-[![NTFS Tracer のウィンドウ全体で、ジャーナル検索、ファイル履歴、トランザクション、調査候補を順に確認するデモ](docs/media/full-app-walkthrough-dark.gif)](docs/media/full-app-walkthrough-dark.gif)
-
 - **変更ジャーナルを検索**. 現在や過去の名前、パス、ファイル参照番号で対象を探します。USN レコードは期間や変更理由で絞り込めます。
+
+<!-- showcase:ntfs-search -->
+<p align="center"><a href="docs/media/features/ntfs-search.png"><img src="docs/media/features/ntfs-search.gif" width="720" alt="ファイル名で USN ジャーナルを検索し、名前の変更記録を選択する画面"></a></p>
+<!-- /showcase:ntfs-search -->
+
 - **ファイルの変更履歴をたどる**. 検索結果からファイル履歴を開きます。名前の変更や移動について、変更前後の値とそれぞれの根拠を確認できます。収集時点の MFT で補ったパスには、その出典が表示されます。
+
+<!-- showcase:ntfs-history -->
+<p align="center"><a href="docs/media/features/ntfs-history.png"><img src="docs/media/features/ntfs-history.gif" width="720" alt="名前の変更に対応する 2 件の記録と元のバイト列をファイル履歴から開く画面"></a></p>
+<!-- /showcase:ntfs-history -->
+
 - **トランザクションで変更前後を比較**. トランザクションログで LSN を検索します。Undo と Redo の両方に値があれば、ファイルの時刻を比較できます。
 - **調査候補と根拠を確認**. 名前が繰り返し変更された後に削除されたファイルや、SDelete 関連の記録、時刻の変更などの候補を調べます。候補ごとに根拠となるレコードを開けます。
 
 個々のレコードは詳細フィールド、Hex、JSON で確認できます。検索結果は CSV に出力でき、入力ファイルから USN やトランザクションの残存レコードを探すこともできます。
+
+<!-- showcase:ntfs-fields -->
+<p align="center"><a href="docs/media/features/ntfs-fields.png"><img src="docs/media/features/ntfs-fields.gif" width="720" alt="同じレコードのフィールド一覧と JSON 表示を切り替える画面"></a></p>
+<!-- /showcase:ntfs-fields -->
 
 ## 使い方
 
@@ -88,6 +118,10 @@ Windows のアーキテクチャ (x64 または x86) に合った ZIP を展開�
 ### 現在のファイル名から変更前の名前を調べる
 
 収集した資料に `report-final.docx` があり、以前はどの名前で保存されていたかを調べたいとします。二つのツールで同じ USN ジャーナル（`$J`）を開きました。NTFS は変更前と変更後の名前を別々のレコードに記録するため、同じファイルの記録をたどる必要があります。
+
+<!-- showcase:ntfs-compare -->
+<p align="center"><a href="docs/media/features/ntfs-compare.png"><img src="docs/media/features/ntfs-compare.gif" width="720" alt="変更前後のファイル名とバイト列を上下に並べた画面"></a></p>
+<!-- /showcase:ntfs-compare -->
 
 | ツール | 変更前の名前を調べた手順 |
 | --- | --- |

@@ -6,6 +6,14 @@
 
 <h3 align="center">Fast NTFS log analysis, straight from a disk image.</h3>
 
+<!-- showcase:languages -->
+<p align="center">
+  <strong><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/features/en-active-dark.svg"><img src="docs/media/features/en-active-light.svg" alt="English" height="32"></picture></strong>
+  <a href="README.ko.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/features/ko-dark.svg"><img src="docs/media/features/ko-light.svg" alt="한국어" height="32"></picture></a>
+  <a href="README.ja.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/features/ja-dark.svg"><img src="docs/media/features/ja-light.svg" alt="日本語" height="32"></picture></a>
+</p>
+<!-- /showcase:languages -->
+
 <p align="center"><strong>Search filenames and trace file changes back to the original records.</strong></p>
 
 <p align="center">In the first previous-name lookup, including analysis time, NTFS Tracer was <strong>over 8× as fast as NTFS Log Tracker 1.9</strong>.</p>
@@ -19,7 +27,11 @@
 
 <p align="center"><strong><a href="https://github.com/absolroot/NTFS-Tracer/releases/latest">Download for Windows x64 or x86</a></strong> · <a href="#investigation-features">Investigation features</a> · <a href="#quick-start">Quick start</a> · <a href="#supported-inputs">Supported inputs</a> · <a href="#investigation-examples-and-tool-comparisons">Investigation examples</a></p>
 
-<p align="center"><a href="README.ko.md">한국어</a> · <a href="README.ja.md">日本語</a></p>
+> **Windows x64** · GPUI `ntfs-desktop.exe` · Classic `NtfsTracer.exe` · [Executables and feature support](desktop/README.md#en)
+
+<!-- showcase:ntfs-walkthrough -->
+<p align="center"><a href="docs/media/features/ntfs-walkthrough.gif"><img src="docs/media/features/ntfs-walkthrough.gif" width="900" alt="Tracing a file rename to its source records in NTFS Tracer"></a></p>
+<!-- /showcase:ntfs-walkthrough -->
 
 ## Why use NTFS Tracer?
 
@@ -29,14 +41,26 @@
 
 ## Investigation features
 
-[![Full NTFS Tracer window showing journal search, file history, transactions, and investigation leads](docs/media/full-app-walkthrough-dark.gif)](docs/media/full-app-walkthrough-dark.gif)
-
 - **Search the change journal**. Find a file by its current or previous name, path, or reference number. Narrow the USN journal by time or change reason.
+
+<!-- showcase:ntfs-search -->
+<p align="center"><a href="docs/media/features/ntfs-search.png"><img src="docs/media/features/ntfs-search.gif" width="720" alt="Searching the USN journal for a file and selecting a rename record"></a></p>
+<!-- /showcase:ntfs-search -->
+
 - **Follow one file through changes**. Open the file history from a search result. Review a rename or move and see the records that support each side. Paths filled in from the acquired MFT are labeled with their source.
+
+<!-- showcase:ntfs-history -->
+<p align="center"><a href="docs/media/features/ntfs-history.png"><img src="docs/media/features/ntfs-history.gif" width="720" alt="A file history with the two journal records behind a rename and their source bytes"></a></p>
+<!-- /showcase:ntfs-history -->
+
 - **Compare transaction values**. Find a record by LSN in the transaction log. Compare file timestamps when both Undo and Redo contain values.
 - **Review investigation leads**. Review candidates such as repeated renames before deletion, SDelete-related records, or timestamp changes. Open the supporting records to assess the lead.
 
 Inspect decoded fields, Hex, or JSON, export results to CSV, or scan source files for remnants of USN and transaction records.
+
+<!-- showcase:ntfs-fields -->
+<p align="center"><a href="docs/media/features/ntfs-fields.png"><img src="docs/media/features/ntfs-fields.gif" width="720" alt="Switching between the field table and JSON for the same record"></a></p>
+<!-- /showcase:ntfs-fields -->
 
 ## Quick start
 
@@ -97,6 +121,10 @@ The app opens evidence read-only and writes extractions and indexes separately. 
 
 You found `report-final.docx` in the collected evidence and want to know what it used to be called. We opened the same USN journal (`$J`) in both tools. NTFS records the two names in separate entries, so the investigation has to connect records for the same file.
 
+<!-- showcase:ntfs-compare -->
+<p align="center"><a href="docs/media/features/ntfs-compare.png"><img src="docs/media/features/ntfs-compare.gif" width="720" alt="The previous file name and its bytes above the new file name and its bytes"></a></p>
+<!-- /showcase:ntfs-compare -->
+
 | Tool | How we found the previous name |
 | --- | --- |
 | <img src="docs/media/logo.svg" width="18" height="18" alt=""> **NTFS Tracer** | With **Include previous names** enabled, we searched for `report-final.docx` and chose **Open file history**. The search found five records for the file. Its history showed the old and new names together in one rename event. |
@@ -138,16 +166,6 @@ dotnet publish gui/NtfsTracer.csproj -c Release -r win-x86 -p:PublishProfile=Por
 
 For EWF support, build `NtfsTracer.libewf.dll` using the [libewf instructions](modules/EvidenceImage/Logical/Native/README.md) before publishing.
 
-### Package a release
-
-Build both libewf DLLs and install Python 3.11 or later before packaging. The Rust toolchain needs the x86 target and the `rust-docs` component for its license notices.
-
-```powershell
-python scripts/package-windows.py artifacts/windows-release --runtime-version 10.0.11
-```
-
-Upload the four Windows ZIPs, the matching `libewf-source.zip`, and `SHA256SUMS.txt` to the same release.
-
 ## Display language
 
 Choose from 16 interface languages under **View → Display language**. Changes apply immediately.
@@ -159,3 +177,13 @@ English · 한국어 · 日本語 · Deutsch · Español · Français · Bahasa 
 Project-owned code is licensed under the [Apache License 2.0](LICENSE).
 
 Third-party components retain their own terms and may be used under those terms. See [third-party notices](THIRD-PARTY-NOTICES.md), including the terms and replacement instructions for libewf.
+
+### Package a release
+
+Build both libewf DLLs and install Python 3.11 or later before packaging. The Rust toolchain needs the x86 target and the `rust-docs` component for its license notices.
+
+```powershell
+./desktop/package.ps1 -OutputDirectory artifacts/windows-release -RuntimeVersion 10.0.11
+```
+
+Upload the four Windows ZIPs, the matching `libewf-source.zip`, and `SHA256SUMS.txt` to the same release.

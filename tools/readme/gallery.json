@@ -1,0 +1,264 @@
+{
+  "width": 1080,
+  "playback_speed": 1.15,
+  "languages": {
+    "en": {
+      "name": "English",
+      "file": "README.md",
+      "aliases": [
+        "README.en.md"
+      ]
+    },
+    "ko": {
+      "name": "한국어",
+      "file": "README.ko.md"
+    },
+    "ja": {
+      "name": "日本語",
+      "file": "README.ja.md"
+    }
+  },
+  "groups": [
+    {
+      "id": "ntfs",
+      "capture": "ntfs",
+      "features": [
+        {
+          "id": "ntfs-search",
+          "scenes": [
+            "start",
+            "record",
+            "record"
+          ],
+          "copy": {
+            "ko": [
+              "변경 기록 검색",
+              "현재 파일명뿐 아니라 이전 이름으로도 파일을 찾을 수 있습니다. 기간과 변경 사유로 검색 범위를 좁힐 수 있습니다.",
+              "파일명을 검색해 이름 변경에 해당하는 USN 기록을 선택하는 화면"
+            ],
+            "en": [
+              "Change journal search",
+              "Find a file by its current or previous name. Filter the journal by date range and reason for the change.",
+              "Searching the USN journal for a file and selecting a rename record"
+            ],
+            "ja": [
+              "変更記録の検索",
+              "現在のファイル名と以前の名前のどちらでも検索できます。期間や変更理由で記録を絞り込めます。",
+              "ファイル名で USN ジャーナルを検索し、名前の変更記録を選択する画面"
+            ]
+          },
+          "hold": {
+            "focus": 190,
+            "typing": 210,
+            "query": 340,
+            "matches": 850
+          },
+          "focus": {
+            "basis": 1280,
+            "height": 155,
+            "views": {
+              "start": [
+                12,
+                97,
+                818
+              ]
+            },
+            "locked": true
+          },
+          "cues": {
+            "start": "Search by current or previous file name",
+            "matches": "Matching changes in the USN journal",
+            "record": "The selected record shows the new name"
+          }
+        },
+        {
+          "id": "ntfs-fields",
+          "scenes": [
+            "record",
+            "json",
+            "fields"
+          ],
+          "copy": {
+            "ko": [
+              "레코드 상세 보기",
+              "선택한 USN 기록의 파일명, 시각, 변경 사유를 필드별로 살펴보고 같은 기록을 JSON으로 복사할 수 있습니다.",
+              "같은 레코드를 필드 표와 JSON으로 전환하는 화면"
+            ],
+            "en": [
+              "Record details",
+              "Inspect the file name, timestamp and reason flags for a USN record, then copy the record as JSON.",
+              "Switching between the field table and JSON for the same record"
+            ],
+            "ja": [
+              "レコードの詳細",
+              "USN レコードのファイル名、時刻、変更理由をフィールドごとに確認し、同じレコードを JSON 形式でコピーできます。",
+              "同じレコードのフィールド一覧と JSON 表示を切り替える画面"
+            ]
+          },
+          "hold": {
+            "record": 1300,
+            "fields": 2180,
+            "json": 2580
+          },
+          "focus": {
+            "basis": 1280,
+            "height": 242,
+            "views": {
+              "record": [
+                606,
+                97,
+                662
+              ]
+            },
+            "locked": true
+          },
+          "cues": {
+            "record": "Inspect the selected USN record",
+            "fields": "File name, timestamp and reason flags",
+            "json": "The same record as JSON"
+          }
+        },
+        {
+          "id": "ntfs-history",
+          "scenes": [
+            "created",
+            "renamed",
+            "renamed"
+          ],
+          "copy": {
+            "ko": [
+              "파일별 변경 이력",
+              "파일의 생성, 이름 변경, 이동, 삭제 기록을 시간순으로 확인할 수 있습니다. 각 변경 내역에서 해당 저널 기록과 원본 바이트를 열 수 있습니다.",
+              "한 파일의 이력에서 이름 변경 전후의 두 기록과 원본 바이트를 확인하는 화면"
+            ],
+            "en": [
+              "File history",
+              "Follow a file through creation, renames, moves and deletion. Each event links to the underlying journal records and their source bytes.",
+              "A file history with the two journal records behind a rename and their source bytes"
+            ],
+            "ja": [
+              "ファイルの変更履歴",
+              "作成、名前の変更、移動、削除を時系列で追跡できます。各操作に対応するジャーナルの記録と元のバイト列を確認できます。",
+              "名前の変更に対応する 2 件の記録と元のバイト列をファイル履歴から開く画面"
+            ]
+          },
+          "hold": {
+            "created": 1630,
+            "previous": 2070,
+            "renamed": 2480
+          },
+          "focus": {
+            "basis": 1280,
+            "height": 378,
+            "views": {
+              "created": [
+                12,
+                97,
+                588
+              ],
+              "previous": [
+                604,
+                97,
+                663
+              ]
+            },
+            "locked": false
+          },
+          "cues": {
+            "created": "Follow a file through its history",
+            "previous": "The record for the previous name",
+            "renamed": "The record for the new name"
+          }
+        },
+        {
+          "id": "ntfs-compare",
+          "scenes": [
+            "renamed",
+            "compare",
+            "compare"
+          ],
+          "copy": {
+            "ko": [
+              "이름 변경 전후 비교",
+              "이전 이름과 새 이름을 원본 바이트와 함께 비교할 수 있습니다. 각 이름에는 해당 기록의 USN과 저널 내 위치가 표시됩니다.",
+              "변경 전후의 파일명과 USN, 원본 바이트를 위아래로 비교하는 화면"
+            ],
+            "en": [
+              "Rename comparison",
+              "Compare the old and new names alongside the bytes that encode them. Each name includes its USN and offset in the journal.",
+              "The previous file name and its bytes above the new file name and its bytes"
+            ],
+            "ja": [
+              "名前の変更前後の比較",
+              "変更前後のファイル名と元のバイト列を比較できます。それぞれの USN とジャーナル内の位置も表示されます。",
+              "変更前後のファイル名とバイト列を上下に並べた画面"
+            ]
+          },
+          "hold": {
+            "renamed": 1800,
+            "compare": 3150
+          },
+          "focus": {
+            "basis": 1280,
+            "height": 294,
+            "views": {
+              "renamed": [
+                604,
+                97,
+                663
+              ],
+              "compare": [
+                [
+                  22,
+                  132,
+                  616,
+                  232
+                ],
+                [
+                  642,
+                  132,
+                  616,
+                  232
+                ]
+              ]
+            },
+            "locked": false
+          },
+          "cues": {
+            "renamed": "Compare the two records behind a rename",
+            "compare": "Previous and new file names in UTF-16"
+          }
+        }
+      ],
+      "overview": {
+        "id": "ntfs-walkthrough",
+        "width": 1280,
+        "scenes": [
+          "start",
+          "results",
+          "renamed"
+        ],
+        "hold": {
+          "focus": 160,
+          "typing": 180,
+          "query": 290,
+          "matches": 840,
+          "fields": 1070,
+          "json": 1150,
+          "overview": 350,
+          "history": 950,
+          "previous": 980,
+          "renamed": 1450,
+          "compare": 2050,
+          "restored": 570
+        },
+        "copy": {
+          "ko": "NTFS Tracer에서 파일의 이름 변경 기록을 찾아 원본과 대조하는 과정",
+          "en": "Tracing a file rename to its source records in NTFS Tracer",
+          "ja": "NTFS Tracer でファイル名の変更を見つけ、元の記録と照合する操作"
+        }
+      },
+      "inline_media": true
+    }
+  ]
+}

@@ -1,6 +1,18 @@
-# NTFS Tracer
+<p align="center">
+  <img src="docs/media/logo.svg" width="96" height="96" alt="NTFS Tracer 로고">
+</p>
+
+<h1 align="center">NTFS Tracer</h1>
 
 <h3 align="center">별도 추출 도구 없이 디스크 이미지에서 바로 NTFS 로그를 분석하세요.</h3>
+
+<!-- showcase:languages -->
+<p align="center">
+  <a href="README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/features/en-dark.svg"><img src="docs/media/features/en-light.svg" alt="English" height="32"></picture></a>
+  <strong><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/features/ko-active-dark.svg"><img src="docs/media/features/ko-active-light.svg" alt="한국어" height="32"></picture></strong>
+  <a href="README.ja.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/features/ja-dark.svg"><img src="docs/media/features/ja-light.svg" alt="日本語" height="32"></picture></a>
+</p>
+<!-- /showcase:languages -->
 
 <p align="center"><strong>Windows 앱 하나에서 파일 이름을 검색하고, 이름 변경·이동·삭제 이력을 원본 기록까지 추적할 수 있습니다.</strong></p>
 
@@ -13,7 +25,13 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/absolroot/NTFS-Tracer?color=blue" alt="Apache 2.0 라이선스"></a>
 </p>
 
-[Windows x64·x86 다운로드](https://github.com/absolroot/NTFS-Tracer/releases/latest) · [English](README.md) · [日本語](README.ja.md)
+<p align="center"><strong><a href="https://github.com/absolroot/NTFS-Tracer/releases/latest">Windows x64·x86 다운로드</a></strong> · <a href="#조사-기능">조사 기능</a> · <a href="#시작하기">시작하기</a> · <a href="#어떤-자료를-열-수-있나요">지원 형식</a> · <a href="#조사-예시와-도구-비교">조사 예시</a></p>
+
+> **Windows x64** · GPUI `ntfs-desktop.exe` · Classic `NtfsTracer.exe` · [실행 파일과 지원 기능](desktop/README.md#ko)
+
+<!-- showcase:ntfs-walkthrough -->
+<p align="center"><a href="docs/media/features/ntfs-walkthrough.gif"><img src="docs/media/features/ntfs-walkthrough.gif" width="900" alt="NTFS Tracer에서 파일의 이름 변경 기록을 찾아 원본과 대조하는 과정"></a></p>
+<!-- /showcase:ntfs-walkthrough -->
 
 ## 왜 NTFS Tracer를 쓰나요?
 
@@ -23,14 +41,26 @@
 
 ## 조사 기능
 
-[![NTFS Tracer 전체 창에서 저널 검색, 파일 이력, 트랜잭션, 조사 후보를 차례로 확인하는 데모](docs/media/full-app-walkthrough-dark.gif)](docs/media/full-app-walkthrough-dark.gif)
-
 - **변경 기록 검색** 현재 이름이나 이전 이름, 경로, 파일 참조 번호로 대상을 찾습니다. 기간이나 변경 사유로 검색 결과를 좁힐 수 있습니다.
+
+<!-- showcase:ntfs-search -->
+<p align="center"><a href="docs/media/features/ntfs-search.png"><img src="docs/media/features/ntfs-search.gif" width="720" alt="파일명을 검색해 이름 변경에 해당하는 USN 기록을 선택하는 화면"></a></p>
+<!-- /showcase:ntfs-search -->
+
 - **파일별 변경 이력** 검색 결과에서 파일 이력을 엽니다. 이름이나 경로가 바뀌면 변경 전후의 값과 근거 기록을 함께 확인할 수 있습니다. 수집한 MFT로 경로를 보완한 경우에는 그 출처도 표시합니다.
+
+<!-- showcase:ntfs-history -->
+<p align="center"><a href="docs/media/features/ntfs-history.png"><img src="docs/media/features/ntfs-history.gif" width="720" alt="한 파일의 이력에서 이름 변경 전후의 두 기록과 원본 바이트를 확인하는 화면"></a></p>
+<!-- /showcase:ntfs-history -->
+
 - **트랜잭션 변경 전후 비교** 트랜잭션 로그에서 LSN으로 기록을 찾습니다. Undo와 Redo 양쪽에 값이 남아 있으면 파일 타임스탬프를 비교할 수 있습니다.
 - **조사 후보와 근거 확인** 반복해서 이름이 바뀐 뒤 삭제된 파일, SDelete 관련 기록, 타임스탬프 변경 같은 단서를 확인합니다. 후보마다 연결된 근거 기록을 열 수 있습니다.
 
 각 기록의 상세 필드, 원본 바이트(Hex), JSON을 볼 수 있습니다. 결과를 CSV로 저장하거나, 입력 파일에서 남아 있는 USN·트랜잭션 기록을 찾을 수도 있습니다.
+
+<!-- showcase:ntfs-fields -->
+<p align="center"><a href="docs/media/features/ntfs-fields.png"><img src="docs/media/features/ntfs-fields.gif" width="720" alt="같은 레코드를 필드 표와 JSON으로 전환하는 화면"></a></p>
+<!-- /showcase:ntfs-fields -->
 
 ## 시작하기
 
@@ -90,6 +120,10 @@
 ### 현재 파일명으로 이전 이름 찾기
 
 수집한 자료에서 `report-final.docx`를 발견했습니다. 이 파일이 예전에 어떤 이름으로 저장됐는지 알아보기 위해 같은 USN 저널(`$J`)을 두 도구에서 열었습니다. NTFS는 이전 이름과 새 이름을 별도 기록에 남기므로, 현재 이름으로 찾은 기록에서 같은 파일의 이전 기록까지 따라가야 합니다.
+
+<!-- showcase:ntfs-compare -->
+<p align="center"><a href="docs/media/features/ntfs-compare.png"><img src="docs/media/features/ntfs-compare.gif" width="720" alt="변경 전후의 파일명과 USN, 원본 바이트를 위아래로 비교하는 화면"></a></p>
+<!-- /showcase:ntfs-compare -->
 
 | 도구 | 이전 이름을 찾은 방법 |
 | --- | --- |
