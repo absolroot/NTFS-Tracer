@@ -185,6 +185,37 @@ impl Desktop {
                     );
                 }
                 if !mail {
+                    use investigation::Command;
+                    entries.extend([
+                        Entry::separator(),
+                        Entry::new(
+                            tr("조사 저장…", "Save investigation…"),
+                            "save",
+                            "",
+                            Cmd::Investigation(Command::Save),
+                        )
+                        .enabled(self.case.is_some()),
+                        Entry::new(
+                            tr("조사 열기…", "Open investigation…"),
+                            "folder-open",
+                            "",
+                            Cmd::Investigation(Command::Open),
+                        ),
+                        Entry::new(
+                            tr("마지막 조사 이어서 열기", "Resume last investigation"),
+                            "history",
+                            "",
+                            Cmd::Investigation(Command::Resume),
+                        )
+                        .enabled(investigation::last_file().is_some_and(|p| p.is_file())),
+                        Entry::new(
+                            tr("조사 후보 · 기존 앱", "Investigation leads · Classic"),
+                            "external-link",
+                            "",
+                            Cmd::Investigation(Command::Leads),
+                        )
+                        .enabled(self.can_reopen_classic()),
+                    ]);
                     entries.push(Entry::new(
                         tr("로그 분석·카빙…", "Analysis and carving…"),
                         "file-text",
@@ -583,11 +614,14 @@ impl Desktop {
         &self,
         p: Palette,
         menu: &OpenMenu,
+        w: &Window,
         cx: &Context<Self>,
     ) -> Stateful<Div> {
         let mut popup = p
             .panel()
             .id("menu-popup")
+            .max_h(w.viewport_size().height * 0.78)
+            .overflow_y_scroll()
             .role(Role::Menu)
             .aria_label(if menu.which == 3 {
                 tr("표시 언어", "Display language")

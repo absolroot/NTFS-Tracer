@@ -21,3 +21,6 @@ rfd = "0.18"
 chrono = "0.4"
 windows-sys = {version="=0.61.2", features=["Win32_Storage_FileSystem","Win32_UI_WindowsAndMessaging","Win32_Graphics_Gdi"]}
 image = { version = "0.25", default-features = false, features=["png"] }
+
+[dev-dependencies]
+tempfile = "3"

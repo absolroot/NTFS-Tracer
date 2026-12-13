@@ -22,6 +22,15 @@ impl Desktop {
     }
 
     pub(super) fn open_classic(&self, with_sources: bool) -> Result<()> {
+        self.classic_window(with_sources, false, None)
+    }
+
+    pub(super) fn classic_window(
+        &self,
+        with_sources: bool,
+        leads: bool,
+        saved: Option<&std::path::Path>,
+    ) -> Result<()> {
         let exe = classic_executable(self.product, env::current_exe()?);
         ensure!(
             exe.is_file(),
@@ -33,6 +42,12 @@ impl Desktop {
         );
         let mut app = Command::new(&exe);
         app.current_dir(exe.parent().unwrap());
+        if leads {
+            app.arg("--leads");
+        }
+        if let Some(path) = saved {
+            app.arg("--investigation").arg(path);
+        }
         if with_sources {
             ensure!(
                 self.can_reopen_classic(),

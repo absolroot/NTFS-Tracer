@@ -396,7 +396,7 @@ impl Desktop {
                     Cmd::Dismiss,
                     cx,
                 ))
-                .child(self.menu_popup(p, menu, cx));
+                .child(self.menu_popup(p, menu, w, cx));
         }
         if let Some(draft) = &self.draft {
             root = root.child(draft.dialog(

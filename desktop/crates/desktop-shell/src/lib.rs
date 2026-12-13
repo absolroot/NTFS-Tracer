@@ -5,6 +5,7 @@ mod discovery;
 mod locations;
 use discovery::{Find, Review};
 mod classic;
+mod investigation;
 mod log_tool;
 mod menu;
 mod model;
@@ -77,6 +78,7 @@ enum Cmd {
     Detach,
     Logs(log_tool::Inspect),
     Classic(bool),
+    Investigation(investigation::Command),
     Quit,
     Close,
 }
@@ -467,6 +469,15 @@ impl Desktop {
         if self.busy.is_some() {
             return;
         }
+        self.work_with_case(op, None, window, cx);
+    }
+    fn work_with_case(
+        &mut self,
+        op: Option<Op>,
+        restore: Option<(PathBuf, view_logic::Investigation)>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         let cancellation = Cancel::default();
         self.invalid = None;
         self.saving = matches!(op, Some(Op::Save(..) | Op::ExportResults(..)));
@@ -483,6 +494,9 @@ impl Desktop {
         let job = cx.background_executor().spawn(async move {
             let result: Result<Case> = (|| {
                 cancellation.check()?;
+                if let Some((_, saved)) = &restore {
+                    return investigation::restore(saved, &plan, &cancellation);
+                }
                 if let Some(action) = &op {
                     let mut case = previous.ok_or_else(|| {
                         anyhow::anyhow!(tr("자료를 먼저 여세요.", "Open a source first."))
@@ -505,10 +519,10 @@ impl Desktop {
                     }
                 }
             })();
-            (result, op)
+            (result, op, restore)
         });
         cx.spawn_in(window, async move |this, cx| {
-            let (result, op) = job.await;
+            let (result, op, restore) = job.await;
             let _ = this.update_in(cx, |this, w, cx| {
                 if this.request != request {
                     return;
@@ -525,7 +539,22 @@ impl Desktop {
                                 cx.notify();
                                 return;
                             }
+                            if let Some((path, saved)) = &restore {
+                                this.paths = locations::source_slots(Product::Ntfs, saved.paths());
+                                this.discovered.clear();
+                                this.origins.clear();
+                                this.sync_sources(w, cx);
+                                investigation::remember(path);
+                            }
                             this.activate(case, w, cx);
+                            if let Some((_, saved)) = restore {
+                                let usn =
+                                    saved.query.usn.map(|n| n.to_string()).unwrap_or_default();
+                                this.usn.update(cx, |s, cx| s.set_value(usn, w, cx));
+                                if saved.history {
+                                    this.history.scroll_to_item(this.view().active.0);
+                                }
+                            }
                         } else {
                             this.accept(case, op.as_ref(), w, cx);
                         }
@@ -680,6 +709,12 @@ impl Desktop {
                 s.focus(w, cx);
                 s.select_all(w, cx);
             }),
+            Cmd::Investigation(command) => {
+                if let Err(e) = self.investigation(command, w, cx) {
+                    self.message = format!("{e:#}");
+                }
+                cx.notify();
+            }
             Cmd::Classic(with_sources) => {
                 if let Err(error) = self.open_classic(with_sources) {
                     self.message = forensic_locale::ui_format!(

@@ -2,13 +2,13 @@ use anyhow::{Context, Result, ensure};
 use chrono::{DateTime, Datelike, Duration, NaiveDate, NaiveTime, Timelike, Utc};
 use forensic_locale::tr;
 
-#[derive(Debug, Default, Clone, PartialEq, Eq)]
+#[derive(serde::Serialize, serde::Deserialize, Debug, Default, Clone, PartialEq, Eq)]
 pub struct Boundary {
     pub day: String,
     pub time: String,
 }
 
-#[derive(Default, Debug, Clone, PartialEq, Eq)]
+#[derive(serde::Serialize, serde::Deserialize, Default, Debug, Clone, PartialEq, Eq)]
 pub struct Conditions {
     pub bounds: [Boundary; 2],
     pub offset_minutes: i32,

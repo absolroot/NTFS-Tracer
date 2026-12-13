@@ -129,6 +129,14 @@ public partial class MainWindow : Window
             try
             {
                 var args = Environment.GetCommandLineArgs();
+                if (args is [_, "--investigation", var saved])
+                {
+                    await OpenInvestigationAsync(saved);
+                    return;
+                }
+                bool showLeads = args is [_, "--leads", _, ..];
+                if (showLeads)
+                    args = args[1..];
                 if (args.Length < 2)
                 {
                     await Dispatcher.InvokeAsync(ShowStartupSettings, DispatcherPriority.ApplicationIdle);
@@ -168,6 +176,11 @@ public partial class MainWindow : Window
                             await OpenJournal(input);
                             break;
                     }
+                }
+                if (showLeads && LeadsTab.IsEnabled)
+                {
+                    CloseStartupSettingsForResults();
+                    LeadsTab.IsSelected = true;
                 }
             }
             catch (OperationCanceledException) { Setup.ShowError(L.T("분석을 취소했습니다.", "Analysis cancelled.")); }

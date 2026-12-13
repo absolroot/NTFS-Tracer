@@ -1,4 +1,6 @@
 use forensic_locale::tr;
+mod investigation;
+pub use investigation::Investigation;
 mod index_plan;
 pub use index_plan::{IndexMode, IndexPlan};
 mod conditions;
@@ -102,9 +104,10 @@ pub struct ReadProblem {
 }
 pub const PROBLEM_PAGE: usize = 25;
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(serde::Serialize, serde::Deserialize, Debug, Clone, PartialEq, Eq)]
 pub struct Query {
     pub nearby: Option<Neighborhood>,
+    #[serde(skip)]
     pub exact: Option<InvestigationKey>,
     pub conditions: Arc<Conditions>,
     pub text: String,

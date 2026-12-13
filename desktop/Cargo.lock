@@ -1486,6 +1486,7 @@ dependencies = [
  "image",
  "raw-window-handle",
  "rfd",
+ "tempfile",
  "view-logic",
  "windows-sys 0.61.2",
 ]
