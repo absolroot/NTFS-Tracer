@@ -9,16 +9,15 @@ import struct
 import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from urllib.request import urlopen
 from xml.etree import ElementTree
 from zipfile import ZIP_DEFLATED, ZipFile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-GUI = ROOT / "gui/NtfsTracer.csproj"
+WORKER = ROOT / "desktop/workers/NtfsImage/NtfsImage.csproj"
 ENGINE = ROOT / "engine/Cargo.toml"
 EWF = ROOT / "modules/EvidenceImage/Logical/Native"
-BINARIES = ("NtfsTracer.exe", "ntfstracer-cli.exe", "NtfsTracer.libewf.dll")
+BINARIES = ("ntfs-image-worker.exe", "ntfstracer-cli.exe", "NtfsTracer.libewf.dll")
 ARCHITECTURES = {
     "x64": ("x86_64-pc-windows-msvc", 0x8664),
     "x86": ("i686-pc-windows-msvc", 0x014C),
@@ -60,14 +59,11 @@ def rust_notices():
     return Path(metadata["target_directory"]), notices
 
 
-def dotnet_notices(packages, arch, version, wpf_notice):
+def dotnet_notices(packages, arch, version):
     runtime = packages / f"microsoft.netcore.app.runtime.win-{arch}" / version
-    desktop = packages / f"microsoft.windowsdesktop.app.runtime.win-{arch}" / version
     return {
         "Notices/runtime/dotnet-LICENSE.txt": runtime / "LICENSE.TXT",
         "Notices/runtime/dotnet-THIRD-PARTY-NOTICES.txt": runtime / "THIRD-PARTY-NOTICES.TXT",
-        "Notices/runtime/windowsdesktop-LICENSE.txt": desktop / "LICENSE",
-        "Notices/runtime/WPF-THIRD-PARTY-NOTICES.txt": wpf_notice,
     }
 
 
@@ -113,7 +109,7 @@ def main():
     output = options.output.resolve()
     if output.exists():
         parser.error(f"Output already exists: {output}")
-    version = ElementTree.parse(GUI).findtext("./PropertyGroup/Version")
+    version = ElementTree.parse(WORKER).findtext("./PropertyGroup/Version")
     release = f"NTFS-Tracer-v{version}"
     runtime_version = options.runtime_version
     if not runtime_version.startswith("10.0.") or not runtime_version.removeprefix("10.0.").isdigit():
@@ -127,11 +123,6 @@ def main():
         staging = Path(temporary)
         assets = staging / "assets"
         assets.mkdir()
-        wpf_notice = staging / "WPF-THIRD-PARTY-NOTICES.txt"
-        wpf_url = f"https://raw.githubusercontent.com/dotnet/wpf/v{runtime_version}/THIRD-PARTY-NOTICES.TXT"
-        with urlopen(wpf_url, timeout=30) as response:
-            wpf_notice.write_bytes(response.read())
-
         libewf_sources = list(EWF.glob("libewf_python-*.tar.gz"))
         zlib_sources = list(EWF.glob("zlib-*.tar.gz"))
         if len(libewf_sources) != 1 or len(zlib_sources) != 1:
@@ -144,13 +135,14 @@ def main():
             engine = target_dir / target / "release/ntfstracer-cli.exe"
             for profile, suffix in (("Portable", ""), ("SharedRuntime", "-shared-runtime")):
                 publish_dir = staging / f"{arch}-{profile}"
-                run("dotnet", "publish", GUI, "-c", "Release", "-r", f"win-{arch}", "-o", publish_dir,
-                    f"-p:PublishProfile={profile}", f"-p:JournalIndexPath={engine}",
+                run("dotnet", "publish", WORKER, "-c", "Release", "-r", f"win-{arch}", "-o", publish_dir,
+                    f"-p:SelfContained={profile == 'Portable'}", f"-p:PublishSelfContained={profile == 'Portable'}",
+                    f"-p:EnableCompressionInSingleFile={profile == 'Portable'}", f"-p:JournalIndexPath={engine}",
                     f"-p:RuntimeFrameworkVersion={runtime_version}", "-p:DebugType=None", "-p:DebugSymbols=false")
                 files = app_files(publish_dir, machine)
                 files.update(common_notices)
                 if profile == "Portable":
-                    files.update(dotnet_notices(packages, arch, runtime_version, wpf_notice))
+                    files.update(dotnet_notices(packages, arch, runtime_version))
                 write_zip(assets / f"{release}-Windows-{arch}{suffix}.zip", files)
 
         with (assets / "SHA256SUMS.txt").open("w", encoding="ascii", newline="\n") as checksums:

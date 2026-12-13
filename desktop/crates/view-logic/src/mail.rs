@@ -115,7 +115,7 @@ fn bridge_error<'a>(result: &'a Value, raw: &'a str) -> &'a str {
 fn image_request<T: DeserializeOwned>(request: Value, cancel: &Cancel) -> Result<T> {
     cancel.check()?;
     let result: Value =
-        Pipe::spawn("NtfsTracer.exe", &["--journal-image-pipe"])?.json(request, cancel)?;
+        Pipe::spawn("ntfs-image-worker.exe", &["--journal-image-pipe"])?.json(request, cancel)?;
     if let Some(error) = result["error"].as_str() {
         bail!("{}", bridge_error(&result, error));
     }

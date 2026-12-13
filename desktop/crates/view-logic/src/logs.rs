@@ -16,7 +16,7 @@ use std::{
 
 mod tracker;
 pub use tracker::{TrackerTable, tracker_display};
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(serde::Serialize, serde::Deserialize, Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Analysis {
     Transactions,
     JournalTime,
@@ -99,7 +99,7 @@ impl Analysis {
     }
 }
 
-#[derive(Debug, Clone, Default)]
+#[derive(serde::Serialize, serde::Deserialize, Debug, Clone, Default)]
 pub struct LogQuery {
     pub table: usize,
     pub column: usize,

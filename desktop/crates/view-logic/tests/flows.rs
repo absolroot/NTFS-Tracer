@@ -407,6 +407,16 @@ fn physical_log_coordinates_filter_and_export_are_stable() -> Result<()> {
         };
         assert_eq!(first.total, expected);
         let first_entry = &first.rows[0];
+        if kind == Analysis::Transactions {
+            let saved = dir.path().join("tx.ntfs-case");
+            Investigation::log(&db, &q, Some(first_entry.at), true)?.save(&saved)?;
+            let state = Investigation::load(&saved)?;
+            let (kind, query) = state.log.as_ref().unwrap();
+            let restored = LogIndex::open(&state.paths()[0], *kind, &cancel)?;
+            assert_eq!(restored.hash, state.digest());
+            assert_eq!(restored.page(query)?.rows[0].at, state.position.unwrap());
+            assert_eq!(state.tab, 2);
+        }
         let bytes = fs::read(input)?;
         assert_eq!(format!("{:x}", Sha256::digest(&bytes)), db.hash);
         if kind != Analysis::JournalFragments {

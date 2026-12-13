@@ -64,8 +64,24 @@ pub(super) fn restore(saved: &Investigation, plan: &IndexPlan, cancel: &Cancel) 
     let mut case = Case::open_plan(Product::Ntfs, &paths, plan, None, cancel)?;
     saved.verify(&case.info)?;
     case.view = View::default();
-    case.update(Op::Query(saved.query.clone()))?;
-    if let Some(row) = saved.selected {
+    let mut q = saved.query.clone();
+    let mut selected = saved.selected;
+    if saved.imported
+        && let Some(pos) = saved.position
+    {
+        let session = case
+            .session
+            .lock()
+            .map_err(|_| anyhow::anyhow!("Session unavailable"))?;
+        let view_logic::Session::Ntfs(j) = &*session else {
+            anyhow::bail!("Journal required.")
+        };
+        let (start, row) = j.imported_row(&q, pos)?;
+        q.start = start;
+        selected = Some(row);
+    }
+    case.update(Op::Query(q))?;
+    if let Some(row) = selected {
         ensure!(row < case.view.len(), "Saved row unavailable.");
         case.update(Op::Select(row))?;
         if saved.history {
@@ -111,7 +127,13 @@ impl Desktop {
             return Ok(());
         }
         if matches!(command, Command::Leads) {
-            return self.classic_window(true, true, None);
+            let mut q = self.view().query.clone();
+            q.files = false;
+            q.nearby = None;
+            q.start = 0;
+            self.filters = true;
+            self.work(Some(Op::Query(q)), w, cx);
+            return Ok(());
         }
         let picker = rfd::FileDialog::new().set_parent(&*w);
         if matches!(command, Command::Save) {
@@ -148,14 +170,12 @@ impl Desktop {
                 path
             }
         };
-        if path
-            .extension()
-            .is_some_and(|v| v.eq_ignore_ascii_case("ntfs-tracer-case"))
-        {
-            return self.classic_window(false, false, Some(&path));
-        }
         let saved = Investigation::load(&path)?;
-        self.work_with_case(None, Some((path, saved)), w, cx);
+        if saved.log.is_some() {
+            self.restore_log(saved, path, w, cx)?;
+        } else {
+            self.work_with_case(None, Some((path, saved)), w, cx);
+        }
         Ok(())
     }
 }
@@ -190,6 +210,19 @@ mod tests {
         snapshot(&case)?.save(&state)?;
         assert!(snapshot(&case)?.save(&state).is_err());
         let saved = Investigation::load(&state)?;
+        let old = tmp.path().join("old.ntfs-tracer-case");
+        fs::write(
+            &old,
+            format!(
+                r#"{{"Version":1,"View":"history","Search":"report","IncludePreviousNames":true,"Position":{},"Journal":{{"Path":{:?},"Sha256":"{}"}}}}"#,
+                saved.position.unwrap(),
+                path.to_string_lossy(),
+                saved.digest()
+            ),
+        )?;
+        let from_old = restore(&Investigation::load(&old)?, &IndexPlan::default(), &cancel)?;
+        assert_eq!(from_old.view.record().map(|r| r.pos), saved.position);
+        drop(from_old);
         let restored = restore(&saved, &IndexPlan::default(), &cancel)?;
         assert_eq!(restored.view.query, case.view.query);
         assert_eq!(restored.view.tab, Tab::Json);

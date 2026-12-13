@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>JournalDesk</RootNamespace>
+    <AssemblyName>ntfs-image-worker</AssemblyName>
+    <Version>1.0.1</Version>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <JournalIndexPath Condition="'$(RuntimeIdentifier)' == 'win-x86'">../../../engine/target/i686-pc-windows-msvc/release/ntfstracer-cli.exe</JournalIndexPath>
+    <JournalIndexPath Condition="'$(JournalIndexPath)' == ''">../../../engine/target/release/ntfstracer-cli.exe</JournalIndexPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../modules/EvidenceImage/EvidenceImage.csproj">
+      <AdditionalProperties Condition="'$(RuntimeIdentifier)' != ''">EwfRuntimeIdentifier=$(RuntimeIdentifier)</AdditionalProperties>
+    </ProjectReference>
+    <None Include="../../../gui/Notices/licenses/**/*" Link="Notices/licenses/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <None Include="../../../THIRD-PARTY-NOTICES.md;../../../LICENSE;../../../engine/sootmark-LICENSE.txt" Link="Notices/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <None Condition="Exists('$(JournalIndexPath)')" Include="$(JournalIndexPath)" Link="ntfstracer-cli.exe" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+  </ItemGroup>
+</Project>

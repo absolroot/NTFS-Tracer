@@ -350,6 +350,14 @@ impl Desktop {
             .text_color(rgb(p.ink))
             .font_family("Segoe UI Variable Text")
             .text_size(px(13.))
+            .on_drop(cx.listener(|s, files: &gpui::ExternalPaths, w, cx| {
+                if s.busy.is_none() && s.finder.is_none() && s.menu.is_none() {
+                    if let Err(err) = s.drop_sources(files.paths(), w, cx) {
+                        s.message = format!("{err:#}");
+                    }
+                    cx.notify();
+                }
+            }))
             .on_mouse_move(cx.listener(|s, e: &MouseMoveEvent, w, cx| {
                 if let Some(which) = s.resizing {
                     if e.pressed_button != Some(MouseButton::Left) {

@@ -88,6 +88,85 @@ pub(super) fn source_hint(mail: bool, i: usize) -> &'static str {
 }
 
 impl Desktop {
+    pub(super) fn drop_sources(
+        &mut self,
+        paths: &[PathBuf],
+        w: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Result<()> {
+        if let [path] = paths
+            && path.extension().is_some_and(|e| {
+                [
+                    "e01", "ex01", "raw", "dd", "img", "001", "000", "aff", "qcow", "qcow2",
+                    "qcow3", "vhd", "vhdx", "vmdk",
+                ]
+                .iter()
+                .any(|ext| e.eq_ignore_ascii_case(ext))
+            })
+        {
+            self.discover(Find::Image, w, cx);
+            if let Some(finder) = &self.finder {
+                finder.input.update(cx, |i, cx| {
+                    i.set_value(path.to_string_lossy().into_owned(), w, cx)
+                });
+            }
+            return Ok(());
+        }
+        let mut files = Vec::new();
+        let mut discovered = std::collections::HashSet::new();
+        for p in paths {
+            if p.is_dir() {
+                for f in std::fs::read_dir(p)? {
+                    let path = f?.path();
+                    if path.file_name().is_some_and(|v| {
+                        v == "$J" || v.eq_ignore_ascii_case("$LogFile") || view_logic::is_mft(&path)
+                    }) && path.is_file()
+                    {
+                        discovered.insert(path.clone());
+                        files.push(path);
+                    }
+                }
+            } else if p.is_file() {
+                files.push(p.clone());
+            }
+        }
+        let mut logs = Vec::new();
+        files.retain(|p| {
+            if p.file_name()
+                .is_some_and(|v| v.eq_ignore_ascii_case("$LogFile"))
+            {
+                logs.push(p.clone());
+                false
+            } else {
+                true
+            }
+        });
+        let mfts = files.iter().filter(|p| view_logic::is_mft(p)).count();
+        anyhow::ensure!(
+            logs.len() <= 1
+                && mfts <= 1
+                && files.len() - mfts <= 1
+                && !(files.is_empty() && logs.is_empty()),
+            tr(
+                "변경 저널, MFT, 트랜잭션 로그를 한 개씩 선택하세요.",
+                "Select one journal, MFT or transaction log per volume."
+            )
+        );
+        files.sort_by_key(|p| view_logic::is_mft(p));
+        self.image_log = logs.pop();
+        if files.is_empty() {
+            self.log_command(log_tool::Inspect::Start, w, cx);
+        } else {
+            self.paths = source_slots(self.product, files);
+            self.discovered = discovered;
+            self.settings = true;
+            self.changed_sources = true;
+            self.message.clear();
+            self.sync_sources(w, cx);
+        }
+        Ok(())
+    }
+
     pub(super) fn sync_sources(&mut self, w: &mut Window, cx: &mut Context<Self>) {
         let mail = self.product == Product::Mail;
         let n = self.paths.len().max(if mail { 1 } else { 2 });

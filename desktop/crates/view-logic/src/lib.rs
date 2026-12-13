@@ -2,6 +2,7 @@ use forensic_locale::tr;
 mod investigation;
 pub use investigation::Investigation;
 mod index_plan;
+mod leads;
 pub use index_plan::{IndexMode, IndexPlan};
 mod conditions;
 pub use conditions::*;
@@ -114,6 +115,8 @@ pub struct Query {
     pub aliases: bool,
     pub usn: Option<i64>,
     pub reasons: u32,
+    #[serde(default)]
+    pub lead: u8,
     pub files: bool,
     pub anomalies: bool,
     pub bookmarks: bool,
@@ -134,6 +137,7 @@ impl Default for Query {
             aliases: true,
             usn: None,
             reasons: 0,
+            lead: 0,
             files: false,
             anomalies: false,
             bookmarks: false,

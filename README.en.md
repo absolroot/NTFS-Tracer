@@ -27,7 +27,7 @@
 
 <p align="center"><strong><a href="https://github.com/absolroot/NTFS-Tracer/releases/latest">Download for Windows x64 or x86</a></strong> · <a href="#investigation-features">Investigation features</a> · <a href="#quick-start">Quick start</a> · <a href="#supported-inputs">Supported inputs</a> · <a href="#investigation-examples-and-tool-comparisons">Investigation examples</a></p>
 
-> **Windows x64 / x86** · GPUI `ntfs-desktop.exe` · Classic `NtfsTracer.exe` · [Executables and feature support](desktop/README.md#en)
+> **Windows x64 / x86** · `ntfs-desktop.exe` · [Executables and feature support](desktop/README.md#en)
 
 <!-- showcase:ntfs-walkthrough -->
 <p align="center"><a href="docs/media/features/ntfs-walkthrough.gif"><img src="docs/media/features/ntfs-walkthrough.gif" width="900" alt="Tracing a file rename to its source records in NTFS Tracer"></a></p>
@@ -66,14 +66,11 @@ Inspect decoded fields, Hex, or JSON, export results to CSV, or scan source file
 
 ### Investigate in the desktop app
 
-1. Extract the ZIP for your Windows architecture (x64 or x86) and run **NtfsTracer.exe**. The Portable ZIP includes the runtime. The Shared Runtime ZIP requires **.NET 10 Windows Desktop Runtime** for the same architecture.
-2. Open the source that matches your evidence.
-   - **Extracted artifacts** · Choose **Select files…** or **Select extracted folder…**, then **Start analysis**. A `$J` alone is enough for USN history.
-   - **Disk image** · Choose **Select files…**. The first readable NTFS volume is selected automatically. Choose the volume and artifacts you need, then select **Extract and analyze**.
-   - **Tracker results** · Choose **File → Open Tracker results…**. For TSV, choose **All files** in the file picker.
-3. Search **All records**, open **File history**, or switch to **NTFS transactions**. Select an event to see its details and contributing records. **F1** opens the in-app guide.
+1. Extract the ZIP into a new folder and run **ntfs-desktop.exe**. The shared-runtime edition needs the matching .NET 10 Runtime.
+2. In **Settings**, select the change journal and optionally add the MFT. Choose **Start analysis**. You can also drop files or a folder onto the window. For a disk image, select a volume and the artifacts to extract.
+3. Search **All records** and open file history to inspect the original bytes. Choose a lead in the filters or open **Sources → Analysis and carving** for transactions and timestamp changes. Press F1 for help.
 
-Before closing the app, choose **File → Save investigation…**. On your next launch, choose **Resume last investigation** to return to the saved sources, search settings, and selected record.
+Before closing the app, choose **Sources → Save investigation…**. On your next launch, choose **Resume last investigation** to return to the saved sources, search settings, and selected record.
 
 ### Export USN to CSV
 

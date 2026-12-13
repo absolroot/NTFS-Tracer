@@ -2,6 +2,14 @@ use super::*;
 use forensic_locale::tr;
 use view_logic::{Record, reference};
 
+fn leads() -> [&'static str; 4] {
+    [
+        tr("문서 삭제", "Document deletion"),
+        tr("시각 역전", "Clock reversal"),
+        tr("반복 이름 변경 후 삭제", "Renamed twice then deleted"),
+        tr("SDelete 흔적", "SDelete traces"),
+    ]
+}
 fn reasons() -> [(u32, &'static str); 5] {
     [
         (0x100, tr("생성", "Create")),
@@ -58,7 +66,7 @@ impl Desktop {
         toggle.aliases = !q.aliases;
         toggle.start = 0;
         let has_results = v.count() > 0;
-        let active = q.usn.is_some() || q.reasons != 0;
+        let active = q.usn.is_some() || q.reasons != 0 || q.lead != 0;
         let toolbar = row()
             .gap(px(10.))
             .px(px(12.))
@@ -393,9 +401,17 @@ impl Desktop {
             .when(active && !self.filters, |s| {
                 let mut reset = q.clone();
                 reset.reasons = 0;
+                reset.lead = 0;
                 reset.usn = None;
                 reset.start = 0;
                 let mut parts = Vec::new();
+                if let Some(label) = q
+                    .lead
+                    .checked_sub(1)
+                    .and_then(|i| leads().get(i as usize).copied())
+                {
+                    parts.push(label.into());
+                }
                 if let Some(id) = q.usn {
                     parts.push(format!("USN {id}"));
                 }
@@ -460,6 +476,20 @@ impl Desktop {
             )
             .child(p.button("", tr("적용", "Apply"), false, Cmd::Usn(false), cx))
             .child(p.button("x", "", false, Cmd::Usn(true), cx));
+        let mut choices =
+            row()
+                .gap(px(6.))
+                .flex_wrap()
+                .child(label(tr("조사 후보", "Leads"), 12., p.muted));
+        for (index, title) in leads().into_iter().enumerate() {
+            let mut next = self.view().query.clone();
+            let value = index as u8 + 1;
+            let active = next.lead == value;
+            next.lead = if active { 0 } else { value };
+            next.start = 0;
+            next.files = false;
+            choices = choices.child(p.button("", title, active, Cmd::Run(Op::Query(next)), cx));
+        }
         let mut panel = if wide { row() } else { col() };
         panel = panel.gap(px(8.)).flex_shrink_0().child(exact).child(flags);
         col()
@@ -468,6 +498,7 @@ impl Desktop {
             .flex_shrink_0()
             .opacity(0.82 + 0.18 * p.1.value(Cue::Filter))
             .child(panel)
+            .child(choices.mt(px(8.)))
             .when(self.invalid == Some(Invalid::Usn), |s| {
                 s.child(p.validation(&self.message))
             })

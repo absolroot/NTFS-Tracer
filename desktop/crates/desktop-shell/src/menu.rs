@@ -209,12 +209,12 @@ impl Desktop {
                         )
                         .enabled(investigation::last_file().is_some_and(|p| p.is_file())),
                         Entry::new(
-                            tr("조사 후보 · 기존 앱", "Investigation leads · Classic"),
-                            "external-link",
+                            tr("조사 후보", "Investigation leads"),
+                            "list-filter",
                             "",
                             Cmd::Investigation(Command::Leads),
                         )
-                        .enabled(self.can_reopen_classic()),
+                        .enabled(self.case.as_ref().is_some_and(|c| c.view.nt.is_some())),
                     ]);
                     entries.push(Entry::new(
                         tr("로그 분석·카빙…", "Analysis and carving…"),
@@ -234,16 +234,6 @@ impl Desktop {
                     .enabled(self.case.is_some()),
                     Entry::new(tr("자료 닫기", "Close sources"), "x", "Ctrl+W", Cmd::Close)
                         .enabled(self.case.is_some() || !self.paths.is_empty()),
-                    Entry::new(
-                        if self.can_reopen_classic() {
-                            tr("기존 앱에서 원본 다시 열기", "Reopen sources in Classic")
-                        } else {
-                            tr("기존 앱 열기", "Open Classic")
-                        },
-                        "external-link",
-                        "",
-                        Cmd::Classic(self.can_reopen_classic()),
-                    ),
                     Entry::new(tr("종료", "Quit"), "log-out", "Alt+F4", Cmd::Quit),
                 ]);
                 entries

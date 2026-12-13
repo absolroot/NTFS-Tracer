@@ -27,7 +27,7 @@
 
 <p align="center"><strong><a href="https://github.com/absolroot/NTFS-Tracer/releases/latest">Windows x64・x86 版をダウンロード</a></strong> · <a href="#調査機能">調査機能</a> · <a href="#使い方">使い方</a> · <a href="#対応する入力">対応形式</a> · <a href="#調査例とツールの比較">調査例</a></p>
 
-> **Windows x64 / x86** · GPUI `ntfs-desktop.exe` · Classic `NtfsTracer.exe` · [実行ファイルと対応機能](desktop/README.md#ja)
+> **Windows x64 / x86** · `ntfs-desktop.exe` · [実行ファイルと対応機能](desktop/README.md#ja)
 
 <!-- showcase:ntfs-walkthrough -->
 <p align="center"><a href="docs/media/features/ntfs-walkthrough.gif"><img src="docs/media/features/ntfs-walkthrough.gif" width="900" alt="NTFS Tracer でファイル名の変更を見つけ、元の記録と照合する操作"></a></p>
@@ -66,15 +66,13 @@
 
 ### アプリで調査する
 
-Windows のアーキテクチャ (x64 または x86) に合った ZIP を展開し、`NtfsTracer.exe` を実行してください。Portable ZIP にはランタイムが含まれています。軽量版 (Shared Runtime ZIP) には、同じアーキテクチャの .NET 10 Windows Desktop Runtime が必要です。
+Windows のアーキテクチャ (x64 または x86) に合った ZIP を展開し、`ntfs-desktop.exe` を実行してください。Portable ZIP にはランタイムが含まれています。軽量版 (Shared Runtime ZIP) には、同じアーキテクチャの .NET 10 Runtime が必要です。
 
 1. ファイルを指定せずに起動すると、**設定**画面が開きます。
-   - **抽出済みのファイルがある場合**は、`$J`、`$MFT`、`$LogFile` のいずれか、またはそれらを含むフォルダーを選び、**解析を開始**を押します。ウィンドウにドラッグして指定することもできます。
-   - **ディスクイメージがある場合**は、イメージを選ぶと、読み取り可能な最初の NTFS ボリュームが自動で選択されます。対象のボリュームと抽出するファイルを確認し、解析を開始します。
-2. **全レコード**でファイルを検索し、該当する行から**ファイル履歴**を開きます。`$LogFile` を開いた場合は、**NTFS トランザクション**で記録を調べられます。
-3. レコードを選ぶと、変更理由、パスの根拠、元のファイル内の位置が表示されます。`F1` でアプリ内ガイドを開けます。
+2. 設定で変更ジャーナルを選び、必要に応じて MFT を追加して解析を開始します。ファイルやフォルダーをドロップすることもできます。ディスクイメージの場合はボリュームと抽出対象を選びます。
+3. 全レコードで対象を検索し、ファイル履歴や元のバイトを確認します。フィルターで調査候補を選び、ログ解析でトランザクションやタイムスタンプを確認できます。F1 でヘルプが開きます。
 
-中断する前に **ファイル → 調査を保存…** を選びます。次回起動時に **前回の調査を再開** を選ぶと、保存した資料、検索条件、選択したレコードに戻れます。
+中断する前に **資料 → 調査を保存…** を選びます。次回起動時に **前回の調査を再開** を選ぶと、保存した資料、検索条件、選択したレコードに戻れます。
 
 ### USN ジャーナルを CSV に保存する
 

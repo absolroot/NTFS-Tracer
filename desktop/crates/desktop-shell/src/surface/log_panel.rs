@@ -64,6 +64,15 @@ impl Desktop {
                 cx,
             ))
         })
+        .when(!busy && t.current().is_some(), |s| {
+            s.child(p.button(
+                "save",
+                tr("조사 저장", "Save case"),
+                false,
+                run(SaveSession),
+                cx,
+            ))
+        })
         .when(busy && !self.saving, |s| {
             s.child(p.button("x", tr("중단", "Stop"), false, run(Cancel), cx))
         });

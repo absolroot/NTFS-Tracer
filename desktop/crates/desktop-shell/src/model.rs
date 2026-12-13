@@ -513,6 +513,7 @@ impl View {
                     && self.query.files == q.files
                     && self.query.aliases == q.aliases
                     && self.query.usn == q.usn
+                    && self.query.lead == q.lead
                     && self.query.reasons == q.reasons
                     && (rearrange || self.query.start == q.start);
                 let old_pos = self.record().map(|r| r.pos);

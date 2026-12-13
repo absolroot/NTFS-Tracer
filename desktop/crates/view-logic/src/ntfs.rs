@@ -453,6 +453,14 @@ impl Journal {
             _ => "stamp DESC NULLS LAST,usn DESC,pos DESC",
         };
         let mut filter = format!("WHERE ({predicate}) AND ?1 IS NOT NULL");
+        if q.lead != 0 {
+            ensure!(q.lead <= 4, "Unknown investigation filter");
+            crate::leads::prepare(&self.db)?;
+            filter.push_str(&format!(
+                " AND pos IN (SELECT pos FROM temp.investigation WHERE kind={})",
+                q.lead
+            ));
+        }
         if let Some(n) = q.usn {
             filter.push_str(&format!(" AND usn={n}"));
         }
@@ -508,6 +516,25 @@ impl Journal {
         }
         Ok((filter, order))
     }
+    pub fn imported_row(&self, q: &Query, pos: u64) -> Result<(usize, usize)> {
+        let offset = if q.files {
+            self.db.query_row(
+                "SELECT pos FROM files WHERE file=(SELECT file FROM records WHERE pos=?1)",
+                [pos],
+                |row| row.get(0),
+            )?
+        } else {
+            pos
+        };
+        let page = self.anchored(q, Some(offset))?;
+        let row = page
+            .rows
+            .iter()
+            .position(|r| r.pos == offset)
+            .context("Saved record unavailable.")?;
+        Ok((page.start, row))
+    }
+
     pub fn search(&self, q: &Query) -> Result<Page<Record>> {
         self.anchored(q, None)
     }

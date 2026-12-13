@@ -27,7 +27,7 @@
 
 <p align="center"><strong><a href="https://github.com/absolroot/NTFS-Tracer/releases/latest">Windows x64·x86 다운로드</a></strong> · <a href="#조사-기능">조사 기능</a> · <a href="#시작하기">시작하기</a> · <a href="#어떤-자료를-열-수-있나요">지원 형식</a> · <a href="#조사-예시와-도구-비교">조사 예시</a></p>
 
-> **Windows x64 / x86** · GPUI `ntfs-desktop.exe` · Classic `NtfsTracer.exe` · [실행 파일과 지원 기능](desktop/README.md#ko)
+> **Windows x64 / x86** · `ntfs-desktop.exe` · [실행 파일과 지원 기능](desktop/README.md#ko)
 
 <!-- showcase:ntfs-walkthrough -->
 <p align="center"><a href="docs/media/features/ntfs-walkthrough.gif"><img src="docs/media/features/ntfs-walkthrough.gif" width="900" alt="NTFS Tracer에서 파일의 이름 변경 기록을 찾아 원본과 대조하는 과정"></a></p>
@@ -66,15 +66,13 @@
 
 ### 앱에서 조사하기
 
-64비트 Windows에서는 x64 ZIP을, 32비트 Windows에서는 x86 ZIP을 내려받으세요. 압축을 풀고 `NtfsTracer.exe`를 실행하세요. Portable ZIP에는 런타임이 포함되어 있습니다. 경량판(Shared Runtime ZIP)에는 ZIP과 같은 아키텍처(x64 또는 x86)의 .NET 10 Windows Desktop Runtime이 필요합니다.
+64비트 Windows에서는 x64 ZIP을, 32비트 Windows에서는 x86 ZIP을 내려받으세요. 압축을 풀고 `ntfs-desktop.exe`를 실행하세요. Portable ZIP에는 런타임이 포함되어 있습니다. 경량판(Shared Runtime ZIP)에는 ZIP과 같은 아키텍처(x64 또는 x86)의 .NET 10 Runtime이 필요합니다.
 
-1. 처음 실행하면 **설정** 창이 열립니다. 자료에 맞는 방법으로 분석을 시작하세요.
-   - **이미 추출한 자료가 있으면** `$J`, `$MFT`, `$LogFile` 또는 이 파일들이 들어 있는 폴더를 선택하고 **분석 시작**을 누르세요. 개별 파일이나 폴더를 창에 끌어 놓을 수도 있습니다.
-   - **디스크 이미지가 있으면** 이미지 파일을 선택하세요. 읽을 수 있는 첫 번째 NTFS 볼륨이 자동으로 선택됩니다. 분석할 볼륨과 추출할 항목을 확인한 뒤 **추출 후 분석**을 누르세요.
-2. **전체 로그**에서 파일을 검색하세요. 결과에서 파일 이력을 열면 이전 이름과 경로를 확인할 수 있습니다. `$LogFile`을 열었다면 **NTFS 트랜잭션** 탭에서 기록을 조회할 수 있습니다.
-3. 기록을 선택하면 개요에 변경 사유, 경로를 확인한 근거, 원본 파일 내 위치가 표시됩니다. `F1`을 누르면 사용 안내가 열립니다.
+1. Windows 아키텍처에 맞는 ZIP을 새 폴더에 모두 풀고 **ntfs-desktop.exe**를 실행하세요. shared-runtime에는 같은 아키텍처의 .NET 10 런타임이 필요합니다.
+2. **설정**에서 변경 저널을 선택하고 필요하면 MFT를 연결한 뒤 **분석 시작**을 누르세요. 파일이나 폴더를 창에 끌어 놓아도 됩니다. 디스크 이미지는 **디스크 이미지**에서 볼륨과 추출할 자료를 선택합니다.
+3. **전체 기록**에서 파일을 검색하고 이력과 원본을 확인하세요. **필터**에서 조사 후보를 선택할 수 있습니다. 트랜잭션과 시각 후보는 **자료 → 로그 분석·카빙**에서 확인하세요. 도움말은 F1으로 엽니다.
 
-작업을 중단할 때는 **파일 → 조사 저장…**을 선택하세요. 다음 실행 때 **마지막 조사 이어서 열기**를 선택하면 저장한 자료와 검색 조건, 선택한 기록으로 돌아갈 수 있습니다.
+작업을 중단할 때는 **자료 → 조사 저장…**을 선택하세요. 다음 실행 때 **마지막 조사 이어서 열기**를 선택하면 저장한 자료와 검색 조건, 선택한 기록으로 돌아갈 수 있습니다.
 
 <a id="export-usn-to-csv"></a>
 

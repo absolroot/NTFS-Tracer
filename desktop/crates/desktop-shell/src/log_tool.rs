@@ -26,6 +26,7 @@ pub(super) enum Inspect {
     Time(usize),
     Info,
     Export,
+    SaveSession,
 }
 use Inspect::*;
 
@@ -139,6 +140,7 @@ impl LogTool {
     }
 }
 enum Job {
+    Resume(Box<view_logic::Investigation>),
     Open(Analysis, PathBuf),
     Filter(Arc<LogIndex>, LogQuery, bool, Option<u64>),
     Export(Arc<LogIndex>, LogQuery, PathBuf),
@@ -262,6 +264,23 @@ impl Desktop {
                 self.message =
                     forensic_locale::ui_format!("{} 분석 중…", "Analyzing {}…", tool.kind.title());
                 job = Some(Job::Open(tool.kind, path));
+            }
+            SaveSession => {
+                let Some(r) = tool.current() else {
+                    return Ok(());
+                };
+                let position = r.page.rows.get(r.row).map(|x| x.at);
+                let state = view_logic::Investigation::log(&r.index, &r.query, position, r.hex)?;
+                if let Some(path) = rfd::FileDialog::new()
+                    .set_parent(&*w)
+                    .add_filter("NTFS Tracer", &["ntfs-case"])
+                    .set_file_name("Analysis.ntfs-case")
+                    .save_file()
+                {
+                    state.save(&path)?;
+                    investigation::remember(&path);
+                    self.message = tr("조사를 저장했습니다.", "Investigation saved.").into();
+                }
             }
             Export => {
                 let Some(r) = tool.current().filter(|r| r.page.total > 0) else {
@@ -403,7 +422,31 @@ impl Desktop {
         }
         Ok(())
     }
+    pub(super) fn restore_log(
+        &mut self,
+        saved: view_logic::Investigation,
+        path: PathBuf,
+        w: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Result<()> {
+        let (kind, _) = saved.log.as_ref().context("Missing log query.")?;
+        self.handle_log(Start, w, cx)?;
+        self.logs.as_mut().unwrap().kind = *kind;
+        self.run_log_with_path(Job::Resume(Box::new(saved)), Some(path), w, cx);
+        Ok(())
+    }
+
     fn run_log(&mut self, job: Job, w: &mut Window, cx: &mut Context<Self>) {
+        self.run_log_with_path(job, None, w, cx);
+    }
+
+    fn run_log_with_path(
+        &mut self,
+        job: Job,
+        case_path: Option<PathBuf>,
+        w: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         let cancel = view_logic::Cancel::default();
         self.busy = Some(cancel.clone());
         self.saving = matches!(job, Job::Export(..));
@@ -411,6 +454,36 @@ impl Desktop {
         let request = self.request;
         let task = cx.background_executor().spawn(async move {
             match job {
+                Job::Resume(saved) => (|| {
+                    let (kind, q) = saved.log.clone().context("Missing log query.")?;
+                    ensure!(
+                        q.start.checked_add(LOG_LIMIT).is_some() && q.order.unsigned_abs() <= 1,
+                        "Invalid saved query."
+                    );
+                    let db = LogIndex::open(&saved.paths()[0], kind, &cancel)?;
+                    ensure!(
+                        db.hash.eq_ignore_ascii_case(saved.digest()),
+                        tr(
+                            "저장한 조사와 원본 해시가 다릅니다.",
+                            "The source hash differs from the saved investigation."
+                        )
+                    );
+                    let page = db.page(&q)?;
+                    ensure!(
+                        saved
+                            .position
+                            .is_none_or(|at| page.rows.iter().any(|row| row.at == at)),
+                        "Saved log location unavailable."
+                    );
+                    Ok(Outcome::Report(
+                        Arc::new(db),
+                        q,
+                        page,
+                        saved.tab == 2,
+                        saved.position,
+                        true,
+                    ))
+                })(),
                 Job::Open(kind, path) => LogIndex::open(&path, kind, &cancel).and_then(|db| {
                     db.page(&LogQuery::default()).map(|p| {
                         Outcome::Report(Arc::new(db), LogQuery::default(), p, false, None, true)
@@ -483,6 +556,9 @@ impl Desktop {
                             tool.reports.len() - 1
                         };
                         tool.show(Some(index), w, cx);
+                        if let Some(path) = case_path {
+                            investigation::remember(&path);
+                        }
                         s.message.clear();
                     }
                     Ok(Outcome::Saved(n, path)) => {
