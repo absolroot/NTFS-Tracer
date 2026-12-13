@@ -107,7 +107,7 @@ Physical images require a readable NTFS volume. Select the first segment of a sp
 
 Use `$MFT` from the same volume with `$J` or `$LogFile` to fill in paths. To open TSV files, choose **All files** in the file picker.
 
-The app opens evidence read-only and writes extractions and indexes separately. New installations use `%LOCALAPPDATA%\NtfsTracer`. Existing JournalDesk settings and indexes can be reused.
+The app opens evidence read-only. Choose a temporary index folder in **Index options**. You can reuse the open index for the same investigation after the app verifies source paths, sizes and SHA-256 hashes. Closing the investigation removes its temporary indexes.
 
 <a id="compare-workflows"></a>
 <a id="performance"></a>
